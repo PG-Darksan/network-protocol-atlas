@@ -2,7 +2,7 @@
 
 パケットがどう流れ、どこで暗号化やルーティング・認証が起きるのかを、**ステップ実行ボタンで1段階ずつアニメーション再生**しながら学べるインタラクティブWeb図鑑です。
 
-🔗 **公開サイト (GitHub Pages):** https://pg-darksan.github.io/network-protocol-atlas/
+🔗 **公開サイト (GitHub Pages):** https://network-protocol-atlas.hisator-notebook.com/
 
 ## 収録プロトコル（全8種）
 
