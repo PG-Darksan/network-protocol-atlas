@@ -6,10 +6,10 @@
   <title>通信・ネットワークプロトコル視覚化図鑑 | パケットの流れ・暗号化・ルーティングをステップ再生</title>
   <meta
     name="description"
-    content="DNS解決、TCP 3ウェイハンドシェイク、HTTPS/TLS 1.3暗号化、IPルーティング＆NAPT、BGP/OSPF経路制御、OAuth 2.0 + PKCE認証フロー、HTTP/3 (QUIC)、DHCP/ARPをステップ実行ボタンで1段階ずつアニメーション再生できるインタラクティブ通信プロトコル視覚化図鑑。"
+    content="DNS解決・TCP 3ウェイハンドシェイク・HTTPS/TLS 1.3・IPルーティング＆NAPT・BGP/OSPF・OAuth 2.0 + PKCE・HTTP/3 (QUIC)・DHCP/ARPを、1ステップずつアニメーション再生できる通信プロトコル視覚化図鑑"
   />
   <meta property="og:title" content="通信・ネットワークプロトコル視覚化図鑑（Network Protocol Atlas）" />
-  <meta property="og:description" content="パケットがどう流れ、どこで暗号化やルーティングが起きるのかを1ステップずつアニメーション再生＆パケットヘッダ解析できる無料Web図鑑。" />
+  <meta property="og:description" content="パケットの流れと暗号化・ルーティングの発生箇所を、1ステップずつアニメーション再生とヘッダ解析で確認できる無料Web図鑑" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://network-protocol-atlas.hisator-notebook.com/" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
@@ -111,7 +111,7 @@
     <div class="intro-strip-inner">
       <div class="intro-title-block">
         <h1>通信・ネットワークプロトコル視覚化図鑑</h1>
-        <p>パケットがどう流れ、どこで暗号化・ルーティング・認証が起きるかを1段階ずつステップ実行で観察できます。</p>
+        <p>パケットの流れと、暗号化・ルーティング・認証が起きる箇所を1段階ずつ観察できる</p>
       </div>
       <div class="legend-strip" aria-label="色分け凡例">
         <span class="legend-chip is-plain">🔓 平文 / 制御</span>
@@ -284,7 +284,7 @@
           <p class="section-kicker">02 · TCP/IP &amp; OSI LAYER ARCHITECTURE</p>
           <h2 class="section-title">暗号化とルーティングは「どの層」で起きている？</h2>
           <p class="section-desc">
-            各階層をクリックすると、パケットに何がカプセル化され、どこで暗号化（TLS / VPN / WPA3）や書き換え（MAC / TTL / NAT）が発生するかを確認できます。
+            各階層をクリックすると、カプセル化される内容と、暗号化（TLS / VPN / WPA3）・書き換え（MAC / TTL / NAT）が発生する箇所を確認できる
           </p>
         </div>
 
@@ -304,7 +304,7 @@
           <p class="section-kicker">03 · PROTOCOL QUICK REFERENCE</p>
           <h2 class="section-title">通信プロトコル早見図鑑（トランスポート・暗号化・経路制御比較）</h2>
           <p class="section-desc">
-            収録している全8プロトコルのポート番号・暗号化範囲・ルーティング特性を一覧で比較。各行からワンクリックでステップ再生へ移動できます。
+            全8プロトコルのポート番号・暗号化範囲・ルーティング特性を一覧で比較。各行からステップ再生へ移動できる
           </p>
         </div>
 
@@ -335,7 +335,7 @@
           <p class="section-kicker">04 · NETWORK PROTOCOL QUIZ</p>
           <h2 class="section-title">通信プロトコル理解度チェック（全10問）</h2>
           <p class="section-desc">
-            DNS・TCP・TLS 1.3の暗号化境界・MAC/IP書き換え・BGP・OAuth 2.0 PKCE・QUICの要点を10問で確認。解説から該当アニメへ直接ジャンプできます。
+            DNS・TCP・TLS 1.3の暗号化境界・MAC/IP書き換え・BGP・OAuth 2.0 PKCE・QUICの要点を10問で確認。解説から該当アニメへ移動できる
           </p>
         </div>
 
@@ -394,10 +394,10 @@
             </span>
           </a>
           <p class="footer-brand-desc">
-            DNS解決・TCPハンドシェイク・HTTPS/TLS 1.3・IPルーティング＆NAPT・BGP/OSPF・OAuth 2.0/OIDC・HTTP/3 (QUIC)・DHCP/ARPの挙動を、1段階ずつステップ実行しながら直感的に学べる無料Web図鑑です。
+            DNS解決・TCPハンドシェイク・HTTPS/TLS 1.3・IPルーティング＆NAPT・BGP/OSPF・OAuth 2.0/OIDC・HTTP/3 (QUIC)・DHCP/ARPの挙動を、1段階ずつ実行して学べる無料Web図鑑
           </p>
           <p class="footer-disclaimer">
-            ※ 図中のIPアドレス・MACアドレス・トークン値・バイト列はRFC標準仕様（RFC 1035 / 9293 / 8446 / 4271 / 6749 / 7636 / 9000 等）に基づく学習用サンプルです。
+            ※ 図中のIPアドレス・MACアドレス・トークン値・バイト列はRFC標準仕様（RFC 1035 / 9293 / 8446 / 4271 / 6749 / 7636 / 9000 等）に基づく学習用サンプル。
           </p>
         </div>
 

@@ -49,10 +49,10 @@
           mode: "plain",
           modeLabel: "🔓 平文 (UDP/53)",
           description:
-            "ブラウザに https://example.com と入力すると、OSのスタブリゾルバはローカルキャッシュを確認後、キャッシュDNS（フルサービスリゾルバ）へ「example.com の Aレコード（IPv4）を教えて」と問い合わせます。",
+            "ブラウザに https://example.com と入力すると、OSのスタブリゾルバがローカルキャッシュを確認し、なければキャッシュDNS（フルサービスリゾルバ）へ example.com のAレコード（IPv4）を問い合わせる",
           insightTitle: "暗号化ポイント：標準DNSは通信路上で丸見え",
           insight:
-            "従来のUDP/53番ポートを使うDNSは平文のため、公衆Wi-Fi管理者やISPに「どのドメインにアクセスしようとしているか」が見えます。DoH（DNS over HTTPS）やDoT（DNS over TLS）を有効にすると、この区間がTLSで暗号化されます。",
+            "従来のUDP/53のDNSは平文で、公衆Wi-Fi管理者やISPにアクセス先ドメインが見える。DoH（DNS over HTTPS）やDoT（DNS over TLS）ならこの区間がTLSで暗号化される",
           packets: [{ from: "client", to: "resolver", label: "DNS Query: example.com?", style: "plain" }],
           activeNodes: ["client", "resolver"],
           nodeStates: {
@@ -83,10 +83,10 @@
           mode: "route",
           modeLabel: "🧭 反復探索①",
           description:
-            "キャッシュを持っていなかったキャッシュDNSは、あらかじめ知っている13系統の「ルートDNSサーバ」の1つに対し、example.com の場所を尋ねます（RD=0：反復問い合わせ）。",
+            "キャッシュのないキャッシュDNSが、既知の13系統のルートDNSサーバの1つに example.com の場所を尋ねる（RD=0：反復問い合わせ）",
           insightTitle: "QNAME Minimization（プライバシー保護）",
           insight:
-            "現代のDNSリゾルバは、ルートサーバにフルドメイン（www.secret.example.com）を送らず、最小限の「.com」だけを尋ねる QNAME最小化（RFC 9156）を実装して情報漏洩を減らしています。",
+            "現代のリゾルバはルートサーバにフルドメイン（www.secret.example.com）を送らず、「.com」だけを尋ねる QNAME最小化（RFC 9156）で情報漏洩を減らす",
           packets: [{ from: "resolver", to: "root", label: "Query: .com NS?", style: "route" }],
           activeNodes: ["resolver", "root"],
           nodeStates: {
@@ -109,10 +109,10 @@
           mode: "route",
           modeLabel: "🧭 委任応答",
           description:
-            "ルートDNSは最終IPを知りませんが、「.com ドメインは TLD DNSサーバ（192.5.6.30 等）が管轄しているよ」という委任情報（NSレコード＋グルーレコード）を返します。",
+            "ルートDNSは最終IPを知らず、「.com は TLD DNSサーバ（192.5.6.30 等）の管轄」という委任情報（NSレコード＋グルーレコード）を返す",
           insightTitle: "DNSは巨大な分散ツリー構造",
           insight:
-            "単一のサーバが世界中の全ドメインを管理するのではなく、「.」→「.com」→「example.com」と権限を委任することで、地球規模の可用性とスケーラビリティを実現しています。",
+            "1台のサーバが全ドメインを管理せず、「.」→「.com」→「example.com」と権限を委任することで、世界規模の可用性とスケーラビリティを実現する",
           packets: [{ from: "root", to: "resolver", label: "Referral: .com → 192.5.6.30", style: "route" }],
           activeNodes: ["root", "resolver"],
           nodeStates: {
@@ -134,10 +134,10 @@
           mode: "route",
           modeLabel: "🧭 反復探索②",
           description:
-            "紹介された .com TLDサーバに対して「example.com を管理している権威DNSはどこ？」と尋ねます。",
+            "紹介された .com TLDサーバに「example.com を管理する権威DNSはどこ？」と尋ねる",
           insightTitle: "レジストラとNSレコード",
           insight:
-            "ドメイン取得サービス（レジストラ）で設定したネームサーバ情報が、この .com TLDサーバに登録されています。",
+            "レジストラで設定したネームサーバ情報が、この .com TLDサーバに登録されている",
           packets: [{ from: "resolver", to: "tld", label: "Query: example.com NS?", style: "route" }],
           activeNodes: ["resolver", "tld"],
           nodeStates: {
@@ -159,10 +159,10 @@
           mode: "route",
           modeLabel: "🧭 委任応答",
           description:
-            ".com TLDサーバは「example.com の正式な答えは権威DNS（a.iana-servers.net / 199.43.135.53）が持っている」と返答します。",
+            ".com TLDサーバが「example.com の正式な答えは権威DNS（a.iana-servers.net / 199.43.135.53）が持つ」と返答する",
           insightTitle: "DNSSECによる改ざん検証",
           insight:
-            "DNSSECが有効なドメインでは、この委任時にDSレコード（公開鍵のハッシュ）が返され、権威DNSからの応答が本物であるかを暗号署名で検証できます。",
+            "DNSSEC有効なドメインでは、委任時にDSレコード（公開鍵のハッシュ）が返り、権威DNSの応答が本物か暗号署名で検証できる",
           packets: [{ from: "tld", to: "resolver", label: "Referral: 199.43.135.53", style: "route" }],
           activeNodes: ["tld", "resolver"],
           nodeStates: {
@@ -184,10 +184,10 @@
           mode: "route",
           modeLabel: "🧭 反復探索③",
           description:
-            "いよいよ example.com の正式なゾーンファイルを持つ権威DNSへ、Aレコード（IPv4アドレス）を問い合わせます。",
+            "example.com のゾーンファイルを持つ権威DNSへ、Aレコード（IPv4アドレス）を問い合わせる",
           insightTitle: "権威応答（AAフラグ）",
           insight:
-            "権威DNSからの回答には AA=1（Authoritative Answer：権威ある回答）フラグが立ち、キャッシュではなく一次情報であることが示されます。",
+            "権威DNSの回答には AA=1（Authoritative Answer）フラグが立ち、キャッシュではなく一次情報だと示される",
           packets: [{ from: "resolver", to: "auth", label: "Query: example.com A?", style: "route" }],
           activeNodes: ["resolver", "auth"],
           nodeStates: {
@@ -209,10 +209,10 @@
           mode: "route",
           modeLabel: "🧭 解決完了",
           description:
-            "権威DNSが「example.com = 93.184.216.34（TTL 3600秒）」を返却。キャッシュDNSはこの結果をメモリに保存し、次に別のユーザーから聞かれたら0.1秒で即答できるようにします。",
+            "権威DNSが「example.com = 93.184.216.34（TTL 3600秒）」を返す。キャッシュDNSは結果をメモリに保存し、次に別のユーザーから聞かれたら0.1秒で即答する",
           insightTitle: "TTL（Time To Live）とサーバ移行",
           insight:
-            "TTLが3600秒だと最大1時間キャッシュが効き続けます。サーバ引っ越し前にTTLを60秒など短くしておくのはこのためです。",
+            "TTLが3600秒なら最大1時間キャッシュが効く。サーバ移転前にTTLを60秒などへ短くするのはこのため",
           packets: [{ from: "auth", to: "resolver", label: "Answer: 93.184.216.34 (TTL 3600)", style: "route" }],
           activeNodes: ["auth", "resolver"],
           nodeStates: {
@@ -242,10 +242,10 @@
           mode: "encrypt",
           modeLabel: "🔒 DoHならTLS暗号化",
           description:
-            "キャッシュDNSがクライアントへ「93.184.216.34」を返却します。ここでDoH（HTTPS/443）を使っている場合、クライアント〜キャッシュDNS間のDNSクエリと応答はTLS 1.3で暗号化され、Wi-Fi上の盗聴やDNS改ざんを防ぎます。",
+            "キャッシュDNSがクライアントへ「93.184.216.34」を返す。DoH（HTTPS/443）使用時は、この区間のクエリと応答がTLS 1.3で暗号化され、Wi-Fi上の盗聴やDNS改ざんを防ぐ",
           insightTitle: "次のステップ：いよいよTCP接続へ",
           insight:
-            "宛先IPアドレス 93.184.216.34 が判明したことで、ブラウザは初めてWebサーバに対して TCP 3ウェイハンドシェイクを開始できます。",
+            "宛先IP 93.184.216.34 が判明し、ブラウザはWebサーバとの TCP 3ウェイハンドシェイクを開始できる",
           tunnels: [{ from: "client", to: "resolver", label: "DoH (TLS 1.3 暗号化)" }],
           packets: [{ from: "resolver", to: "client", label: "🔒 93.184.216.34", style: "encrypt" }],
           activeNodes: ["resolver", "client", "web"],
@@ -256,7 +256,7 @@
           },
           wiretap: {
             exposed: false,
-            summary: "DoH (HTTPS/443) 有効時: 盗聴者からは暗号化データにしか見えず、アクセス先ドメイン名が秘匿されます。"
+            summary: "DoH (HTTPS/443) 有効時: 盗聴者には暗号化データにしか見えず、アクセス先ドメイン名が秘匿される"
           },
           layers: [
             { layer: "L4", name: "TCP (DoH)", fields: [{ k: "Src → Dst Port", v: "443 → 55102 (HTTPS)" }] },
@@ -311,10 +311,10 @@
           mode: "plain",
           modeLabel: "🔓 ハンドシェイク 1/3",
           description:
-            "クライアントはランダムな初期シーケンス番号（ISN = 1000）を生成し、SYNフラグを立てたセグメントを送信します。クライアントの状態は CLOSED から SYN_SENT に遷移します。",
+            "クライアントはランダムな初期シーケンス番号（ISN = 1000）を生成し、SYNフラグを立てたセグメントを送信する。状態は CLOSED から SYN_SENT に遷移する",
           insightTitle: "なぜ初期シーケンス番号（ISN）をランダムにするのか？",
           insight:
-            "ISNが予測可能だと、攻撃者がIPを偽装してTCPセッションを乗っ取る（TCPシーケンス予測攻撃）リスクがあるため、現代のOSは暗号論的に安全な乱数でISNを生成します。",
+            "ISNが予測可能だと、攻撃者がIPを偽装してTCPセッションを乗っ取れる（TCPシーケンス予測攻撃）ため、現代のOSは暗号論的に安全な乱数でISNを生成する",
           packets: [
             { from: "client", to: "net", label: "SYN seq=1000", style: "plain" },
             { from: "net", to: "server", label: "SYN seq=1000", style: "plain", delay: 0.45 }
@@ -358,10 +358,10 @@
           mode: "route",
           modeLabel: "🧭 ハンドシェイク 2/3",
           description:
-            "SYNを受け取ったサーバは、自分の初期シーケンス番号（seq=5000）と、「1000を受け取ったので次は1001を待っている」という意味の ack=1001 を返します。",
+            "SYNを受けたサーバは、自分の初期シーケンス番号（seq=5000）と、「1000を受け取ったので次は1001」を意味する ack=1001 を返す",
           insightTitle: "SYNフラッド攻撃とSYN Cookie",
           insight:
-            "サーバは SYN_RCVD 状態で接続情報を保持するため、大量のSYNだけを送りつけるDoS攻撃（SYNフラッド）に晒されます。対策としてメモリを消費しない SYN Cookie 技術が使われます。",
+            "サーバは SYN_RCVD 状態で接続情報を保持するため、大量のSYNを送りつけるDoS攻撃（SYNフラッド）を受ける。対策はメモリを消費しない SYN Cookie",
           packets: [
             { from: "server", to: "net", label: "SYN-ACK seq=5000 ack=1001", style: "route" },
             { from: "net", to: "client", label: "SYN-ACK seq=5000 ack=1001", style: "route", delay: 0.45 }
@@ -404,10 +404,10 @@
           mode: "encrypt",
           modeLabel: "✓ 接続確立 (ESTABLISHED)",
           description:
-            "クライアントが ack=5001 を返すことで、双方の送受信能力とシーケンス番号の同期が完了します。これで3ウェイハンドシェイクが完了し、両端とも ESTABLISHED 状態になります。",
+            "クライアントが ack=5001 を返し、双方の送受信能力とシーケンス番号の同期が完了する。3ウェイハンドシェイクが終わり、両端が ESTABLISHED 状態になる",
           insightTitle: "なぜ2回ではなく3回（3ウェイ）必要なのか？",
           insight:
-            "1回目で「クライアント→サーバ」、2回目で「サーバ→クライアント」の到達を確認できますが、サーバ側が「自分のSYN-ACKがクライアントに届いた」と確信するには3回目のACKが不可欠です。",
+            "1回目で「クライアント→サーバ」、2回目で「サーバ→クライアント」の到達を確認できるが、サーバが自分のSYN-ACKの到達を確信するには3回目のACKが必要",
           packets: [
             { from: "client", to: "net", label: "ACK seq=1001 ack=5001", style: "encrypt" },
             { from: "net", to: "server", label: "ACK seq=1001 ack=5001", style: "encrypt", delay: 0.45 }
@@ -449,10 +449,10 @@
           mode: "route",
           modeLabel: "🧭 データ転送 (PSH, ACK)",
           description:
-            "クライアントが 240 バイトのデータ（例：HTTPリクエストやTLSレコード）を seq=1001 で送信します。PSHフラグにより受信側OSはバッファに溜めず即座にアプリへ渡します。",
+            "クライアントが 240 バイトのデータ（例：HTTPリクエストやTLSレコード）を seq=1001 で送信する。PSHフラグにより受信側OSはバッファに溜めず即座にアプリへ渡す",
           insightTitle: "バイト単位の番号管理でパケット順序乱れを修復",
           insight:
-            "IP層ではパケットが別ルートを通って順番が入れ替わることがありますが、TCPはペイロードのバイト数をSEQ番号に足すことで、受信側が元の順序へ完全に再構築できます。",
+            "IP層ではパケットが別ルートを通って順序が入れ替わることがあるが、TCPはペイロードのバイト数をSEQ番号に加算するため、受信側が元の順序に再構築できる",
           packets: [
             { from: "client", to: "net", label: "PSH,ACK len=240", style: "route" },
             { from: "net", to: "server", label: "PSH,ACK len=240", style: "route", delay: 0.45 }
@@ -464,7 +464,7 @@
           },
           wiretap: {
             exposed: true,
-            summary: "TCP自体は暗号化しないため、HTTP(Port 80)ならペイロード平文、HTTPS(Port 443)ならTLS暗号文が載る"
+            summary: "TCP自体は暗号化しないため、HTTP(Port 80)ならペイロードは平文、HTTPS(Port 443)ならTLS暗号文"
           },
           layers: [
             {
@@ -486,10 +486,10 @@
           mode: "route",
           modeLabel: "🧭 到達確認＆再送制御",
           description:
-            "サーバは「1001番から240バイト分（〜1240）を正常受信した。次は1241を送って」と ack=1241 を返します。もし一定時間ACKが返らなければ、クライアントは自動で再送（タイムアウト再送）を行います。",
+            "サーバは「1001番から240バイト分（〜1240）を受信した。次は1241」と ack=1241 を返す。一定時間ACKが返らなければ、クライアントがタイムアウト再送する",
           insightTitle: "フロー制御（Window Size）と輻輳制御",
           insight:
-            "受信側はヘッダの Window Size で「あと何バイト受け取れるか」を毎回通知し、相手をパンクさせないよう送信速度を動的に調整します。",
+            "受信側はヘッダの Window Size で「あと何バイト受け取れるか」を毎回通知し、送信速度を動的に調整する",
           packets: [
             { from: "server", to: "net", label: "ACK ack=1241 win=64240", style: "route" },
             { from: "net", to: "client", label: "ACK ack=1241 win=64240", style: "route", delay: 0.45 }
@@ -522,10 +522,10 @@
           mode: "plain",
           modeLabel: "🔓 切断開始 (FIN_WAIT_1)",
           description:
-            "通信を終える際、クライアントは「自分からの送信は終わり」という FIN フラグを送ります。TCPは全二重通信なので、片方向ずつ丁寧に閉じます。",
+            "通信終了時、クライアントは「自分からの送信は終わり」という FIN フラグを送る。TCPは全二重通信なので、片方向ずつ閉じる",
           insightTitle: "ハーフクローズ（半閉じ）",
           insight:
-            "クライアントがFINを送っても、サーバからクライアント向きの未送信データが残っている場合は、サーバは引き続きデータを送り続けることができます。",
+            "クライアントがFINを送っても、サーバ側に未送信データが残っていれば、サーバは送信を続けられる",
           packets: [
             { from: "client", to: "net", label: "FIN,ACK seq=1241", style: "plain" },
             { from: "net", to: "server", label: "FIN,ACK seq=1241", style: "plain", delay: 0.45 }
@@ -557,10 +557,10 @@
           mode: "plain",
           modeLabel: "🔓 サーバ側終了",
           description:
-            "サーバはクライアントのFINに対する ACK (ack=1242) を返し、残りの処理を終えた後にサーバ自身も FIN を送信して LAST_ACK 状態へ移行します。",
+            "サーバはクライアントのFINに ACK (ack=1242) を返し、残りの処理後に自身の FIN を送って LAST_ACK 状態へ移行する",
           insightTitle: "CLOSE_WAIT リークに注意",
           insight:
-            "アプリ側がソケットの close() を忘れるとサーバが CLOSE_WAIT のまま溜まり続け、ファイルディスクリプタ枯渇障害の原因になります。",
+            "アプリがソケットの close() を忘れるとサーバが CLOSE_WAIT のまま溜まり続け、ファイルディスクリプタ枯渇障害の原因になる",
           packets: [
             { from: "server", to: "net", label: "ACK + FIN seq=5001 ack=1242", style: "plain" },
             { from: "net", to: "client", label: "ACK + FIN seq=5001 ack=1242", style: "plain", delay: 0.45 }
@@ -592,10 +592,10 @@
           mode: "encrypt",
           modeLabel: "✓ 正常クローズ",
           description:
-            "クライアントが最終ACK (ack=5002) を返すとサーバは即座に CLOSED になります。クライアントは「最後のACKが消えてサーバがFINを再送する可能性」に備えて 2MSL（通常60秒）だけ TIME_WAIT 状態で待機してから完全に閉じます。",
+            "クライアントが最終ACK (ack=5002) を返すと、サーバは即座に CLOSED になる。クライアントは最後のACKが消えてサーバがFINを再送する場合に備え、2MSL（通常60秒）だけ TIME_WAIT 状態で待ってから閉じる",
           insightTitle: "なぜ TIME_WAIT が必要なのか？",
           insight:
-            "ネットワーク上に迷子になって残った古い遅延パケットが、同じポート番号を再利用した新しい接続に混入する事故を防ぐ重要な安全装置です。",
+            "ネットワーク上に残った古い遅延パケットが、同じポート番号を再利用した新しい接続に混入する事故を防ぐ安全装置",
           packets: [
             { from: "client", to: "net", label: "Final ACK ack=5002", style: "encrypt" },
             { from: "net", to: "server", label: "Final ACK ack=5002", style: "encrypt", delay: 0.45 }
@@ -661,10 +661,10 @@
           mode: "plain",
           modeLabel: "🔓 暗号化前",
           description:
-            "ポート443番でTCP接続が確立した直後の状態です。まだ暗号鍵が共有されていないため、このままHTTPリクエストを送ると公衆Wi-Fi上の第三者にパスワードやCookieが丸見えになります。",
+            "ポート443でTCP接続が確立した直後の状態。暗号鍵が未共有のためHTTPリクエストを送ると、公衆Wi-Fi上の第三者にパスワードやCookieが丸見えになる",
           insightTitle: "暗号化されるのは「L4より上」、IP/TCPヘッダは常に平文",
           insight:
-            "途中のルータがパケットを宛先まで運ぶために、IPアドレスとポート番号は暗号化できません。TLSはTCPの内側（ペイロード）を強固に保護します。",
+            "途中のルータがパケットを運ぶため、IPアドレスとポート番号は暗号化できない。TLSはTCPの内側（ペイロード）を保護する",
           packets: [{ from: "browser", to: "server", label: "TCP Established (Port 443)", style: "plain" }],
           activeNodes: ["browser", "server"],
           nodeStates: {
@@ -688,10 +688,10 @@
           mode: "plain",
           modeLabel: "🔓 平文 (SNI露出)",
           description:
-            "ブラウザが対応暗号スイート（AES-256-GCM等）、接続先ホスト名（SNI: example.com）、そして楕円曲線ディフィー・ヘルマン鍵交換（X25519）の一時公開鍵（Key Share）を送信します。",
+            "ブラウザが対応暗号スイート（AES-256-GCM等）、接続先ホスト名（SNI: example.com）、楕円曲線ディフィー・ヘルマン鍵交換（X25519）の一時公開鍵（Key Share）を送る",
           insightTitle: "重要：TLS 1.3でも ClientHello の SNI は平文",
           insight:
-            "1台のサーバで複数ドメインを収容するため、SNI（Server Name Indication）は平文で送られます。つまり「どのサイトに接続したか」までは経路上のルータに見えます（※最新規格 ECH で暗号化が進行中）。一方、URLパスや中身は一切送信していません。",
+            "1台のサーバで複数ドメインを収容するため、SNI（Server Name Indication）は平文で送られる。つまり接続先サイトは経路上のルータに見える（最新規格 ECH で暗号化が進行中）。URLパスや中身は送信していない",
           packets: [
             { from: "browser", to: "wifi", label: "🔓 ClientHello + KeyShare", style: "plain" },
             { from: "wifi", to: "server", label: "🔓 ClientHello + KeyShare", style: "plain", delay: 0.45 }
@@ -704,7 +704,7 @@
           },
           wiretap: {
             exposed: true,
-            summary: "平文で見える情報: SNI=example.com, TLS 1.3, CipherSuites, Client Public KeyShare（秘密鍵は端末外に出ない！）"
+            summary: "平文で見える情報: SNI=example.com, TLS 1.3, CipherSuites, Client Public KeyShare（秘密鍵は端末外に出ない）"
           },
           layers: [
             { layer: "L3/L4", name: "IP + TCP", fields: [{ k: "Endpoint", v: "192.168.1.10:52104 → 93.184.216.34:443" }] },
@@ -726,10 +726,10 @@
           mode: "encrypt",
           modeLabel: "🔐 暗号化境界（鍵導出）",
           description:
-            "サーバが自分の X25519 一時公開鍵（Server Key Share）を返します。この瞬間に、ブラウザとサーバの双方が「相手の公開鍵 × 自分の秘密鍵」で同じ共有秘密（Shared Secret）を計算でき、ハンドシェイク暗号鍵が誕生します！",
+            "サーバが自分の X25519 一時公開鍵（Server Key Share）を返す。ブラウザとサーバの双方が「相手の公開鍵 × 自分の秘密鍵」で同じ共有秘密（Shared Secret）を計算でき、ハンドシェイク暗号鍵が生まれる",
           insightTitle: "ここが暗号化の起点！Forward Secrecy（前方秘匿性）",
           insight:
-            "通信路上を流れたのは「使い捨ての公開鍵」だけなので、盗聴者が全パケットを録画していても共有鍵を計算できません。さらに将来サーバの長期秘密鍵が漏洩しても過去の通信を復号できない（前方秘匿性）のがTLS 1.3の強みです。",
+            "通信路上を流れたのは使い捨ての公開鍵だけなので、全パケットを録画した盗聴者も共有鍵を計算できない。将来サーバの長期秘密鍵が漏洩しても過去の通信を復号できない（前方秘匿性）のがTLS 1.3の強み",
           tunnels: [{ from: "browser", to: "server", label: "TLS 1.3 ハンドシェイク暗号化開始" }],
           packets: [
             { from: "server", to: "wifi", label: "ServerHello (KeyShare)", style: "encrypt" },
@@ -743,7 +743,7 @@
           },
           wiretap: {
             exposed: false,
-            summary: "ServerHelloの公開鍵は見えるが、秘密鍵を持たない盗聴者は共有鍵を導出不可能。この直後のメッセージから完全暗号化！"
+            summary: "ServerHelloの公開鍵は見えるが、秘密鍵を持たない盗聴者は共有鍵を導出できない。この直後のメッセージから完全に暗号化される"
           },
           layers: [
             {
@@ -765,10 +765,10 @@
           mode: "encrypt",
           modeLabel: "🔒 暗号化＋本人認証",
           description:
-            "TLS 1.3では、ServerHelloと同じ往復で送られるサーバ証明書（Certificate）・デジタル署名（CertificateVerify）・Finished までが既に暗号化されています。ブラウザはOS内蔵の信頼できる認証局（ルートCA）で証明書を検証し、なりすまし（中間者攻撃）を防ぎます。",
+            "TLS 1.3では、ServerHelloと同じ往復で送られるサーバ証明書（Certificate）・デジタル署名（CertificateVerify）・Finished までが暗号化済み。ブラウザはOS内蔵の信頼できる認証局（ルートCA）で証明書を検証し、なりすまし（中間者攻撃）を防ぐ",
           insightTitle: "TLS 1.2との決定的な違い",
           insight:
-            "TLS 1.2ではサーバ証明書が平文で流れていましたが、TLS 1.3では証明書自体も暗号化されるため、証明書内の詳細情報すら盗聴者から隠されます。",
+            "TLS 1.2ではサーバ証明書が平文で流れたが、TLS 1.3では証明書自体も暗号化され、詳細情報も盗聴者から隠れる",
           tunnels: [{ from: "browser", to: "server", label: "AES-256-GCM 暗号化トンネル" }],
           packets: [
             { from: "server", to: "wifi", label: "🔒 {Cert, CertVerify, Finished}", style: "encrypt" },
@@ -782,7 +782,7 @@
           },
           wiretap: {
             exposed: false,
-            summary: "完全暗号化: 0x17 03 03 0b a4 9c 71 e2 04 f8 5b ...（証明書の中身すら見えない）"
+            summary: "完全暗号化: 0x17 03 03 0b a4 9c 71 e2 04 f8 5b ...（証明書の中身も見えない）"
           },
           layers: [
             {
@@ -808,10 +808,10 @@
           mode: "encrypt",
           modeLabel: "🔒 アプリ鍵導出完了",
           description:
-            "証明書検証に成功したブラウザは、これまでのハンドシェイク全文の改ざん検知ハッシュ（Finished）を暗号化して送信し、アプリケーション通信用の最終共通鍵（Application Traffic Key）へ切り替えます。",
+            "証明書検証に成功したブラウザは、ここまでのハンドシェイク全文の改ざん検知ハッシュ（Finished）を暗号化して送り、アプリケーション通信用の最終共通鍵（Application Traffic Key）へ切り替える",
           insightTitle: "わずか1往復（1-RTT）で安全な通信路が完成",
           insight:
-            "TLS 1.2では2往復必要だったハンドシェイクを、TLS 1.3では1往復へ半減。さらにこの Client Finished と同じタイミングで最初のHTTPリクエストも一緒に送信できます！",
+            "TLS 1.2で2往復だったハンドシェイクが、TLS 1.3では1往復に半減。この Client Finished と同時に最初のHTTPリクエストも送れる",
           tunnels: [{ from: "browser", to: "server", label: "TLS 1.3 Application Traffic Key (AES-256-GCM)" }],
           packets: [
             { from: "browser", to: "wifi", label: "🔒 {Finished}", style: "encrypt" },
@@ -845,10 +845,10 @@
           mode: "encrypt",
           modeLabel: "🔒 HTTPS 暗号化通信",
           description:
-            "ブラウザが HTTP/2 リクエスト（GET /api/account、Authorizationヘッダ、Cookie等）を AES-256-GCM で暗号化して送信します。通信路上のルータやWi-Fiアクセスポイントは宛先IPだけを見て転送し、中身は1ビットも読めません。",
+            "ブラウザが HTTP/2 リクエスト（GET /api/account、Authorizationヘッダ、Cookie等）を AES-256-GCM で暗号化して送る。経路上のルータやWi-Fiアクセスポイントは宛先IPだけを見て転送し、中身は1ビットも読めない",
           insightTitle: "AEAD暗号は「盗聴防止」と「改ざん検知」を同時に実現",
           insight:
-            "AES-GCMなどのAEAD方式では、経路上で誰かが暗号文の1ビットでも書き換えると認証タグ（Auth Tag）の検証に失敗し、受信側が即座にパケットを破棄します。",
+            "AES-GCMなどのAEAD方式では、経路上で暗号文を1ビットでも書き換えると認証タグ（Auth Tag）の検証に失敗し、受信側がパケットを即座に破棄する",
           tunnels: [{ from: "browser", to: "server", label: "AES-256-GCM 暗号化トンネル" }],
           packets: [
             { from: "browser", to: "wifi", label: "🔒 Encrypted HTTP GET", style: "encrypt" },
@@ -862,7 +862,7 @@
           },
           wiretap: {
             exposed: false,
-            summary: "盗聴者視点: IP(93.184.216.34:443) 宛ての暗号文のみ。URLパス(/api/account)もCookieも一切見えない！"
+            summary: "盗聴者視点: IP(93.184.216.34:443) 宛ての暗号文のみ。URLパス(/api/account)もCookieも見えない"
           },
           layers: [
             { layer: "L3/L4", name: "IP + TCP (平文ヘッダ)", fields: [{ k: "Routing", v: "192.168.1.10 → 93.184.216.34:443" }] },
@@ -889,10 +889,10 @@
           mode: "encrypt",
           modeLabel: "🔒 HTTPS 復号完了",
           description:
-            "サーバがレスポンス（HTML/JSON）を共通鍵で暗号化して返送します。ブラウザがGCM認証タグを検証して改ざんがないことを確認した上で復号し、安全なWebページとして描画します。",
+            "サーバがレスポンス（HTML/JSON）を共通鍵で暗号化して返す。ブラウザはGCM認証タグで改ざんがないことを確認して復号し、Webページとして描画する",
           insightTitle: "ブラウザの鍵マークが保証すること",
           insight:
-            "①通信相手が証明書のドメイン本人であること、②経路上で盗聴されていないこと、③途中で広告挿入やスクリプト改ざんが行われていないことの3点を保証します。",
+            "①通信相手が証明書のドメイン本人であること、②経路上で盗聴されていないこと、③途中で広告挿入やスクリプト改ざんが行われていないことの3点を保証する",
           tunnels: [{ from: "browser", to: "server", label: "AES-256-GCM 暗号化トンネル" }],
           packets: [
             { from: "server", to: "wifi", label: "🔒 Encrypted 200 OK", style: "encrypt" },
@@ -961,10 +961,10 @@
           mode: "route",
           modeLabel: "🧭 送信元ルーティング判定",
           description:
-            "自宅PC（192.168.1.10/24）が 93.184.216.34 へパケットを送る際、「同じLAN内ではない」と判定します。そのため、L3の宛先IPは最終目的地（93.184.216.34）のまま、L2の宛先MACアドレスだけを家庭用ルータ（BB:02）に設定して送り出します。",
+            "自宅PC（192.168.1.10/24）が 93.184.216.34 へ送る際、「同じLAN内ではない」と判定する。L3の宛先IPは最終目的地（93.184.216.34）のまま、L2の宛先MACだけを家庭用ルータ（BB:02）にして送り出す",
           insightTitle: "最重要ルール：IPは「最終目的地」、MACは「次の1ホップ」",
           insight:
-            "郵便に例えると、IPアドレスは封筒に書かれた最終住所、MACアドレスは「まずは最寄りの郵便局へ運ぶトラックの行き先」です。",
+            "郵便に例えると、IPアドレスは封筒に書かれた最終住所、MACアドレスは最寄りの郵便局へ運ぶトラックの行き先",
           packets: [{ from: "pc", to: "nat", label: "DstMAC=BB:02 | TTL=64", style: "route" }],
           activeNodes: ["pc", "nat"],
           nodeStates: {
@@ -995,10 +995,10 @@
           mode: "auth",
           modeLabel: "🔀 NAPT変換＆TTL減算",
           description:
-            "192.168.1.10 は家庭内専用のプライベートIPなので、そのままではインターネットから返事が届きません。家庭用ルータは送信元IPをグローバルIP（203.0.113.5）、ポートを40001へ書き換え、変換表に記録します。",
+            "192.168.1.10 は家庭内専用のプライベートIPなので、そのままではインターネットから返事が届かない。家庭用ルータは送信元IPをグローバルIP（203.0.113.5）、ポートを40001へ書き換え、変換表に記録する",
           insightTitle: "ルータ通過時に起きる3大書き換え",
           insight:
-            "① L2ヘッダ（MAC）を剥がして次ホップ用に新規作成、② IPのTTLを 64 → 63 へ減算（無限ループ防止）、③ 家庭用ルータの場合はNAPTで送信元IP:Portを変換します。",
+            "① L2ヘッダ（MAC）を剥がして次ホップ用に新規作成、② IPのTTLを 64 → 63 へ減算（無限ループ防止）、③ 家庭用ルータはNAPTで送信元IP:Portを変換",
           packets: [{ from: "nat", to: "nat", label: "NAPT: .1.10:51000 → 203.0.113.5:40001", style: "auth" }],
           activeNodes: ["nat"],
           nodeStates: {
@@ -1028,10 +1028,10 @@
           mode: "route",
           modeLabel: "🧭 ホップ②転送",
           description:
-            "家庭用ルータは新しいL2フレーム（SrcMAC=BB:02 → DstMAC=CC:03）でIPパケットを包み直し、ISPコアルータへ送り出します。",
+            "家庭用ルータは新しいL2フレーム（SrcMAC=BB:02 → DstMAC=CC:03）でIPパケットを包み直し、ISPコアルータへ送る",
           insightTitle: "L3の宛先IPは一切変わらない",
           insight:
-            "何台のルータを経由しても、最終目的地である Dst IP = 93.184.216.34 は変わりません（通常のIPルーティング）。変わるのは区間ごとのL2ヘッダとTTLだけです。",
+            "何台のルータを経由しても最終目的地 Dst IP = 93.184.216.34 は変わらない（通常のIPルーティング）。区間ごとに変わるのはL2ヘッダとTTLだけ",
           packets: [{ from: "nat", to: "core", label: "DstMAC=CC:03 | TTL=63", style: "route" }],
           activeNodes: ["nat", "core"],
           nodeStates: {
@@ -1053,10 +1053,10 @@
           mode: "route",
           modeLabel: "🧭 ルーティングテーブル照合",
           description:
-            "ISPコアルータは 93.184.216.34 を自身の巨大なルーティングテーブルと照合します。複数のルートが一致した場合、サブネットマスク長が最も長い（より具体的な）経路「93.184.216.0/24」を選びます。",
+            "ISPコアルータは 93.184.216.34 を巨大なルーティングテーブルと照合する。複数のルートが一致すれば、サブネットマスク長が最長（最も具体的）の「93.184.216.0/24」を選ぶ",
           insightTitle: "なぜ「最長一致（Longest Prefix Match）」なのか？",
           insight:
-            "0.0.0.0/0（すべてに一致）と 93.184.0.0/16 と 93.184.216.0/24 の3つが同時にヒットしたとき、最も範囲が狭い /24 が最も正確な宛先経路だからです。専用ASIC（TCAM）でナノ秒単位に検索されます。",
+            "0.0.0.0/0（すべてに一致）、93.184.0.0/16、93.184.216.0/24 の3つが同時にヒットしたとき、最も範囲が狭い /24 が最も正確な宛先経路だから。専用ASIC（TCAM）がナノ秒単位で検索する",
           packets: [{ from: "core", to: "core", label: "LPM Match: 93.184.216.0/24", style: "route" }],
           activeNodes: ["core"],
           nodeStates: {
@@ -1085,10 +1085,10 @@
           mode: "encrypt",
           modeLabel: "✓ 宛先到達 (TTL=62)",
           description:
-            "ISPコアルータは再びMACアドレスを CC:03 → DD:04 へ書き換えて送出。宛先サーバは自分のMACとIPであることを確認し、L2/L3ヘッダを剥がして上位のTCP/TLS層へデータを渡します。",
+            "ISPコアルータはMACアドレスを CC:03 → DD:04 へ書き換えて送出する。宛先サーバは自分のMACとIPだと確認し、L2/L3ヘッダを剥がして上位のTCP/TLS層へデータを渡す",
           insightTitle: "traceroute が経路を調べられる理由",
           insight:
-            "tracerouteコマンドは、わざと TTL=1, 2, 3... のパケットを送り、TTLが0になった各ルータから返ってくる「ICMP Time Exceeded」を集めることで全ホップのIPを可視化しています。",
+            "tracerouteコマンドは、TTL=1, 2, 3... のパケットを送り、TTLが0になった各ルータが返す「ICMP Time Exceeded」を集めて全ホップのIPを可視化する",
           packets: [{ from: "core", to: "dst", label: "DstMAC=DD:04 | TTL=62", style: "encrypt" }],
           activeNodes: ["core", "dst"],
           nodeStates: {
@@ -1110,10 +1110,10 @@
           mode: "route",
           modeLabel: "🧭 戻りルーティング",
           description:
-            "サーバは送信元IPだったグローバルIP（203.0.113.5）のポート40001宛てに応答を返します。サーバは自宅PCのプライベートIP（192.168.1.10）の存在を知りません。",
+            "サーバは送信元だったグローバルIP（203.0.113.5）のポート40001宛てに応答を返す。自宅PCのプライベートIP（192.168.1.10）の存在は知らない",
           insightTitle: "非対称ルーティング（行きと帰りで経路が違うことも）",
           insight:
-            "インターネットでは各ルータが独立して最短経路を選ぶため、行き（往路）と帰り（復路）で全く別のルータ群を通ることも珍しくありません。",
+            "インターネットでは各ルータが独立して最短経路を選ぶため、往路と復路で全く別のルータ群を通ることも珍しくない",
           packets: [
             { from: "dst", to: "core", label: "Reply → 203.0.113.5:40001", style: "route" },
             { from: "core", to: "nat", label: "Reply → 203.0.113.5:40001", style: "route", delay: 0.45 }
@@ -1139,10 +1139,10 @@
           mode: "encrypt",
           modeLabel: "✓ 逆変換＆配送完了",
           description:
-            "家庭用ルータはNAPTテーブルから「ポート40001の持ち主は 192.168.1.10:51000 だ」と特定し、宛先IPとポートを元に戻して自宅PCへ届けます。これで家庭内の複数台が1つのグローバルIPを共有できます。",
+            "家庭用ルータはNAPTテーブルから「ポート40001の持ち主は 192.168.1.10:51000」と特定し、宛先IPとポートを元に戻して自宅PCへ届ける。これで家庭内の複数台が1つのグローバルIPを共有できる",
           insightTitle: "NAPTが簡易ファイアウォールとして働く理由",
           insight:
-            "外部から突然届いたパケットはNAPTテーブルに該当エントリがないため、家庭用ルータによって自動的に破棄されます。",
+            "外部から突然届いたパケットはNAPTテーブルに該当エントリがないため、家庭用ルータが自動的に破棄する",
           packets: [{ from: "nat", to: "pc", label: "DNAT → 192.168.1.10:51000", style: "encrypt" }],
           activeNodes: ["nat", "pc"],
           nodeStates: {
@@ -1204,10 +1204,10 @@
           mode: "route",
           modeLabel: "🧭 AS内 OSPF学習",
           description:
-            "自社ネットワーク（AS 65001）の内部では IGP である OSPF が動作します。隣接ルータ間で Hello パケットを交換してリンク状態（LSA）を共有し、ダイクストラ法（SPF）で回線帯域に応じた最短経路を自動計算します。",
+            "自社ネットワーク（AS 65001）内ではIGPのOSPFが動く。隣接ルータ間で Hello パケットを交換してリンク状態（LSA）を共有し、ダイクストラ法（SPF）で回線帯域に応じた最短経路を自動計算する",
           insightTitle: "IGP（AS内）と EGP（AS間）の役割分担",
           insight:
-            "組織内では高速・細密なコスト計算ができる OSPF を使い、ISPやクラウドなど異なる組織（AS：自律システム）同士をつなぐときにポリシー重視の BGP を使います。",
+            "組織内は高速で細密なコスト計算ができる OSPF、ISPやクラウドなど異なる組織（AS：自律システム）間はポリシー重視の BGP を使う",
           packets: [
             { from: "ospf_r1", to: "as1", label: "OSPF Hello / LSA (Cost=10)", style: "route" },
             { from: "as1", to: "ospf_r1", label: "OSPF LSA Ack", style: "route", delay: 0.45 }
@@ -1232,10 +1232,10 @@
           mode: "route",
           modeLabel: "🧭 BGP OPEN交換",
           description:
-            "自社エッジルータ（AS 65001）が、上流の ISP-A（AS 65002）と ISP-B（AS 65003）に対して TCP ポート179番で接続し、BGP OPEN メッセージを交換してピア（ネイバー）を確立します。",
+            "自社エッジルータ（AS 65001）が、上流の ISP-A（AS 65002）・ISP-B（AS 65003）と TCP ポート179で接続し、BGP OPEN メッセージを交換してピア（ネイバー）を確立する",
           insightTitle: "なぜBGPはTCPの上で動くのか？",
           insight:
-            "世界中の100万件近いフルルート経路表を欠損なく確実に同期する必要があるため、信頼性と再送制御をTCP（Port 179）に任せています。",
+            "世界中の100万件近いフルルート経路表を欠損なく同期する必要があるため、信頼性と再送制御をTCP（Port 179）に任せる",
           packets: [
             { from: "as1", to: "as2", label: "BGP OPEN (AS65001)", style: "route" },
             { from: "as1", to: "as3", label: "BGP OPEN (AS65001)", style: "route" }
@@ -1261,10 +1261,10 @@
           mode: "route",
           modeLabel: "🧭 BGP UPDATE 伝播",
           description:
-            "クラウド網が「198.51.100.0/24 は私のネットワークです」と経路を広報します。各ISPは転送するたびに自分のAS番号を AS_PATH の先頭に追記していきます。",
+            "クラウド網が「198.51.100.0/24 は私のネットワーク」と経路を広報する。各ISPは転送のたびに自分のAS番号を AS_PATH の先頭に追記する",
           insightTitle: "AS_PATH がループ防止と距離指標を兼ねる",
           insight:
-            "もし受け取った経路の AS_PATH に自分のAS番号が含まれていれば「経路が1周して戻ってきた（ループ）」と即座に気付いて破棄できます。",
+            "受け取った経路の AS_PATH に自分のAS番号があれば、経路が1周して戻ったループと即座に判断して破棄できる",
           packets: [
             { from: "cloud", to: "as2", label: "UPDATE [65010]", style: "route" },
             { from: "cloud", to: "as3", label: "UPDATE [65004, 65010]", style: "route" },
@@ -1309,10 +1309,10 @@
           mode: "encrypt",
           modeLabel: "🔒 RPKI検証＆主系採用",
           description:
-            "自社エッジルータは、まず RPKI（ROA電子証明書）で「本当にAS 65010が 198.51.100.0/24 の正当な所有者か」を検証（BGPハイジャック防御）。その上で AS_PATH が短い ISP-A 経由を主系ルートとしてFIBへ書き込み、通信を開始します。",
+            "自社エッジルータはまず RPKI（ROA電子証明書）で「AS 65010 が 198.51.100.0/24 の正当な所有者か」を検証（BGPハイジャック防御）。その上で AS_PATH が短い ISP-A 経由を主系ルートとしてFIBへ書き込み、通信を開始する",
           insightTitle: "BGPハイジャックと RPKI（ROV）",
           insight:
-            "かつてBGPは「性善説」で動いていたため、誤設定や悪意あるISPが他社のIP帯を広報すると世界中の通信が吸い込まれる大障害（BGPハイジャック）が起きました。現在は暗号署名に基づく RPKI 検証で不正経路を自動破棄します。",
+            "かつてBGPは性善説で動いていたため、誤設定や悪意あるISPが他社のIP帯を広報すると世界中の通信が吸い込まれるBGPハイジャックが起きた。現在は暗号署名に基づく RPKI 検証で不正経路を自動破棄する",
           packets: [
             { from: "ospf_r1", to: "as1", label: "Data → 198.51.100.10", style: "encrypt" },
             { from: "as1", to: "as2", label: "主系転送 (ISP-A)", style: "encrypt", delay: 0.35 },
@@ -1339,10 +1339,10 @@
           mode: "plain",
           modeLabel: "⚠ 回線障害検知",
           description:
-            "ISP-A とクラウド網の間で光ファイバ切断障害が発生！ISP-Aは即座に「198.51.100.0/24 へはもう到達できない」という BGP WITHDRAW（経路取り消し）メッセージを自社エッジルータへ通知します。",
+            "ISP-A とクラウド網の間で光ファイバ切断障害が発生。ISP-Aは即座に「198.51.100.0/24 へは到達できない」という BGP WITHDRAW（経路取り消し）を自社エッジルータへ通知する",
           insightTitle: "インターネットの驚異的な自己修復力",
           insight:
-            "誰かが手動で設定を変えなくても、BGPの WITHDRAW と Keepalive タイムアウト（またはBFD高速検知）により、故障したリンクを世界中の経路表から自動的に切り離します。",
+            "手動で設定を変えなくても、BGPの WITHDRAW と Keepalive タイムアウト（またはBFD高速検知）で、故障したリンクが世界中の経路表から自動的に切り離される",
           downLinks: [{ from: "as2", to: "cloud" }],
           packets: [
             { from: "as2", to: "as1", label: "⚠ BGP WITHDRAW 198.51.100.0/24", style: "plain" }
@@ -1375,10 +1375,10 @@
           mode: "encrypt",
           modeLabel: "✓ 迂回ルート収束",
           description:
-            "ISP-Aの経路が消えた瞬間に、自社エッジルータは控えとして保持していた ISP-B 経由の経路（AS_PATH: 65003 65004 65010）を自動で Best Path に昇格。通信は途切れることなく迂回ルートでクラウドへ届きます。",
+            "ISP-Aの経路が消えた瞬間、自社エッジルータは控えの ISP-B 経由の経路（AS_PATH: 65003 65004 65010）を自動で Best Path に昇格する。通信は途切れず迂回ルートでクラウドへ届く",
           insightTitle: "マルチホーミングによる高可用性",
           insight:
-            "複数の異なるISPとBGPピアを張っておく（マルチホーミング）ことで、片方のISPや海底ケーブルが断線してもサービスを止めずに運用できます。",
+            "複数のISPとBGPピアを張る（マルチホーミング）ことで、片方のISPや海底ケーブルが断線してもサービスを止めずに運用できる",
           downLinks: [{ from: "as2", to: "cloud" }],
           packets: [
             { from: "ospf_r1", to: "as1", label: "Data → 198.51.100.10", style: "encrypt" },
@@ -1451,10 +1451,10 @@
           mode: "auth",
           modeLabel: "🔑 PKCE 準備",
           description:
-            "ユーザーが「ログイン」を押すと、アプリは秘密の乱数 code_verifier を生成し、その一方向ハッシュである code_challenge を計算します。さらにCSRF対策の state も用意して認可サーバへリダイレクトさせます。",
+            "ユーザーが「ログイン」を押すと、アプリは秘密の乱数 code_verifier を生成し、その一方向ハッシュ code_challenge を計算する。CSRF対策の state も用意して認可サーバへリダイレクトする",
           insightTitle: "なぜ PKCE（ピクシー）が現代の必須要件なのか？",
           insight:
-            "スマホアプリやSPAでは、リダイレクトURL上の「認可コード」が悪意ある別アプリに横取りされる危険があります。PKCEなら元の code_verifier を持つ正規アプリしかトークン交換できません。",
+            "スマホアプリやSPAでは、リダイレクトURL上の認可コードが悪意ある別アプリに横取りされる危険がある。PKCEなら元の code_verifier を持つ正規アプリしかトークン交換できない",
           tunnels: [
             { from: "user", to: "app", label: "HTTPS" },
             { from: "user", to: "idp", label: "HTTPS" }
@@ -1467,7 +1467,7 @@
           },
           wiretap: {
             exposed: false,
-            summary: "HTTPS保護下：code_verifier はアプリ内部に秘匿し、ハッシュ済みの code_challenge だけを次ステップで送信"
+            summary: "HTTPS保護下：code_verifier はアプリ内部に秘匿し、ハッシュ済みの code_challenge だけを次ステップで送る"
           },
           layers: [
             {
@@ -1488,10 +1488,10 @@
           mode: "auth",
           modeLabel: "🔑 認可リクエスト",
           description:
-            "アプリの指示（HTTP 302）により、ブラウザは認可サーバのログイン画面へ遷移します。URLクエリに client_id・scope（openid profile）・code_challenge を載せて送ります。",
+            "アプリの指示（HTTP 302）でブラウザが認可サーバのログイン画面へ遷移する。URLクエリに client_id・scope（openid profile）・code_challenge を載せる",
           insightTitle: "パスワードを利用アプリに一切渡さない設計",
           insight:
-            "ログインIDやパスワードを入力するのは信頼できる認可サーバ（IdP）の画面だけです。利用アプリ（Client）はユーザーのパスワードを1文字も知らずに認証できます。",
+            "ログインIDやパスワードを入力するのは信頼できる認可サーバ（IdP）の画面だけ。利用アプリ（Client）はパスワードを一切知らずに認証できる",
           tunnels: [{ from: "user", to: "idp", label: "HTTPS (Front-Channel)" }],
           packets: [{ from: "user", to: "idp", label: "GET /authorize?code_challenge=...", style: "auth" }],
           activeNodes: ["user", "idp"],
@@ -1501,7 +1501,7 @@
           },
           wiretap: {
             exposed: false,
-            summary: "TLS暗号化済み（ただしブラウザ履歴やリダイレクトURLに残るため、アクセストークン自体は絶対にURLに載せない！）"
+            summary: "TLS暗号化済み（ただしブラウザ履歴やリダイレクトURLに残るため、アクセストークン自体は絶対にURLに載せない）"
           },
           layers: [
             {
@@ -1523,10 +1523,10 @@
           mode: "encrypt",
           modeLabel: "🔒 IdP 本人確認",
           description:
-            "ユーザーは IdP 上で生体認証（Passkey / WebAuthn）やMFAを完了し、「利用アプリにプロフィール閲覧を許可しますか？」に同意します。",
+            "ユーザーは IdP 上で生体認証（Passkey / WebAuthn）やMFAを完了し、「利用アプリにプロフィール閲覧を許可しますか？」に同意する",
           insightTitle: "認可（Authorization）と認証（Authentication）",
           insight:
-            "OAuth 2.0は「APIアクセス権限の委譲（認可）」、OpenID Connect（OIDC）はその上に「誰がログインしたか（認証）」を載せた仕様です。",
+            "OAuth 2.0は「APIアクセス権限の委譲（認可）」、OpenID Connect（OIDC）はその上に「誰がログインしたか（認証）」を載せた仕様",
           tunnels: [{ from: "user", to: "idp", label: "HTTPS (MFA / Passkey)" }],
           packets: [{ from: "user", to: "idp", label: "🔒 Passkey認証 + 同意", style: "encrypt" }],
           activeNodes: ["user", "idp"],
@@ -1548,10 +1548,10 @@
           mode: "auth",
           modeLabel: "🔑 短命コード返却",
           description:
-            "IdPはブラウザをアプリのコールバックURLへ戻します。このときURLに載るのは「1回限り・有効期限60秒」の使い捨て認可コード（code=SplxlOBe...）だけです。",
+            "IdPはブラウザをアプリのコールバックURLへ戻す。URLに載るのは「1回限り・有効期限60秒」の使い捨て認可コード（code=SplxlOBe...）だけ",
           insightTitle: "なぜ直接アクセストークンを返さず、一度 code を挟むのか？",
           insight:
-            "ブラウザのURLバー・アクセスログ・Referer経由で漏洩するリスクがあるため、高権限なトークンはブラウザを通さず次の「バックチャネル」で安全に受け渡します。",
+            "ブラウザのURLバー・アクセスログ・Referer経由で漏洩する恐れがあるため、高権限のトークンはブラウザを通さず次の「バックチャネル」で受け渡す",
           tunnels: [
             { from: "user", to: "idp", label: "HTTPS" },
             { from: "user", to: "app", label: "HTTPS" }
@@ -1567,7 +1567,7 @@
           },
           wiretap: {
             exposed: false,
-            summary: "HTTPS保護下：仮にcodeが漏れても、code_verifier と client_secret 無しでは換金不可"
+            summary: "HTTPS保護下：codeが漏れても、code_verifier と client_secret がなければ換金できない"
           },
           layers: [
             { layer: "L7", name: "Callback Request", changed: true, fields: [{ k: "code", v: "SplxlOBeZQQYbYS6WxSbIA (1回限り)", diff: true }, { k: "state", v: "xyz987 (アプリ保存値と一致確認)" }] }
@@ -1579,10 +1579,10 @@
           mode: "encrypt",
           modeLabel: "🔒 サーバ間直接検証",
           description:
-            "アプリのバックエンドがブラウザを経由せず直接 IdP の /token エンドポイントへ通信し、認可コード・元の code_verifier・client_secret を提出します。",
+            "アプリのバックエンドがブラウザを経由せず IdP の /token エンドポイントへ直接通信し、認可コード・元の code_verifier・client_secret を提出する",
           insightTitle: "PKCE 検証の核心",
           insight:
-            "IdPは提出された code_verifier を SHA-256 でハッシュし、ステップ2で預かっていた code_challenge と完全一致するかを検証します。一致すれば正当なアプリであることが数学的に証明されます。",
+            "IdPは提出された code_verifier を SHA-256 でハッシュし、ステップ2で預かった code_challenge と一致するか検証する。一致すれば正当なアプリだと数学的に証明される",
           tunnels: [{ from: "app", to: "idp", label: "Back-Channel TLS 1.3 (ブラウザ非経由)" }],
           packets: [{ from: "app", to: "idp", label: "🔒 POST /token (code + verifier)", style: "encrypt" }],
           activeNodes: ["app", "idp"],
@@ -1592,7 +1592,7 @@
           },
           wiretap: {
             exposed: false,
-            summary: "データセンター間のTLS通信：ユーザーのブラウザにも一切露出しない完全バックチャネル"
+            summary: "データセンター間のTLS通信：ユーザーのブラウザにも露出しない完全バックチャネル"
           },
           layers: [
             {
@@ -1615,10 +1615,10 @@
           mode: "encrypt",
           modeLabel: "🔒 JWT 署名発行",
           description:
-            "検証に合格した IdP は、API呼び出し用の Access Token と、ユーザー識別情報が入った ID Token（JWT：JSON Web Token）に秘密鍵でデジタル署名して返却します。",
+            "検証に合格した IdP は、API呼び出し用の Access Token と、ユーザー識別情報を含む ID Token（JWT：JSON Web Token）に秘密鍵でデジタル署名して返す",
           insightTitle: "JWTは「暗号化」ではなく「署名（改ざん検知）」！",
           insight:
-            "通常のJWT（JWS）はBase64URLでエンコードされているだけなので中身は誰でもデコードできます。しかしIdPの秘密鍵で署名されているため、1文字でも改ざんすると検証エラーになります。",
+            "通常のJWT（JWS）はBase64URLでエンコードされただけで、中身は誰でもデコードできる。ただしIdPの秘密鍵で署名されているため、1文字でも改ざんすると検証エラーになる",
           tunnels: [{ from: "app", to: "idp", label: "Back-Channel TLS 1.3" }],
           packets: [{ from: "idp", to: "app", label: "🔒 Access Token + ID Token (JWT)", style: "encrypt" }],
           activeNodes: ["idp", "app"],
@@ -1628,7 +1628,7 @@
           },
           wiretap: {
             exposed: false,
-            summary: "TLS暗号化応答でトークン受信 → アプリ側で exp/aud/iss/nonce と署名を厳密検証"
+            summary: "TLS暗号化応答でトークンを受信 → アプリ側で exp/aud/iss/nonce と署名を厳密に検証"
           },
           layers: [
             {
@@ -1650,10 +1650,10 @@
           mode: "encrypt",
           modeLabel: "🔒 認可済みAPIアクセス",
           description:
-            "アプリは取得した Access Token を HTTP の Authorization ヘッダに添えてリソースAPIを呼び出します。APIサーバはトークンの署名・有効期限・スコープを検証し、許可されたデータだけを返却します。",
+            "アプリは取得した Access Token を HTTP の Authorization ヘッダに添えてリソースAPIを呼ぶ。APIサーバはトークンの署名・有効期限・スコープを検証し、許可されたデータだけを返す",
           insightTitle: "ステートレス検証の高速さ",
           insight:
-            "JWT形式のAccess Tokenなら、リソースAPIは毎回IdPへ問い合わせなくてもキャッシュ済みの公開鍵（JWKS）だけで即座に正当性を検証できます。",
+            "JWT形式のAccess Tokenなら、リソースAPIは毎回IdPへ問い合わせず、キャッシュ済みの公開鍵（JWKS）だけで正当性を検証できる",
           tunnels: [{ from: "app", to: "api", label: "HTTPS + Bearer Token" }],
           packets: [
             { from: "app", to: "api", label: "🔒 GET /me (Bearer Token)", style: "encrypt" },
@@ -1666,7 +1666,7 @@
           },
           wiretap: {
             exposed: false,
-            summary: "全区間TLS暗号化＋短命Access Tokenによる最小権限アクセス完了"
+            summary: "全区間TLS暗号化＋短命Access Tokenによる最小権限アクセスが完了"
           },
           layers: [
             {
@@ -1723,10 +1723,10 @@
           mode: "encrypt",
           modeLabel: "🔐 統合ハンドシェイク",
           description:
-            "従来のHTTPSは「TCP確立（1 RTT）＋ TLS確立（1 RTT）= 2 RTT」かかりましたが、QUICはUDP上の1発目のパケット（QUIC Initial）に TLS 1.3 ClientHello と Connection ID（CID）を同梱して送信します。",
+            "従来のHTTPSは「TCP確立（1 RTT）＋TLS確立（1 RTT）= 2 RTT」かかった。QUICはUDP上の最初のパケット（QUIC Initial）に TLS 1.3 ClientHello と Connection ID（CID）を同梱して送る",
           insightTitle: "なぜUDPを使うのか？",
           insight:
-            "OSカーネルや世界中の古いミドルボックス（ルータ/FW）に固定化されたTCPを書き換えるのは困難なため、UDPの上に新しいトランスポート層＋TLS 1.3を丸ごと実装しました。",
+            "OSカーネルや世界中の古いミドルボックス（ルータ/FW）に固定化されたTCPの書き換えは困難なため、UDP上に新しいトランスポート層＋TLS 1.3を丸ごと実装した",
           packets: [
             { from: "mobile", to: "wifi", label: "QUIC Initial (CID=a9f1 + TLS Hello)", style: "encrypt" },
             { from: "wifi", to: "cdn", label: "QUIC Initial (CID=a9f1 + TLS Hello)", style: "encrypt", delay: 0.45 }
@@ -1752,10 +1752,10 @@
           mode: "encrypt",
           modeLabel: "🔒 1-RTT TLS 1.3 確立",
           description:
-            "CDNから ServerHello・暗号化証明書・Finished が1往復で返却され、即座に HTTP/3 の高速暗号化トンネルが完成します。トランスポート制御情報（ACKやパケット番号）まで暗号化されるため、経路上のルータによる干渉（ossification）も防ぎます。",
+            "CDNから ServerHello・暗号化証明書・Finished が1往復で返り、HTTP/3 の高速な暗号化トンネルが完成する。ACKやパケット番号まで暗号化されるため、経路上のルータによる干渉（ossification）も防ぐ",
           insightTitle: "ヘッダ保護（Header Protection）",
           insight:
-            "TCPではシーケンス番号やWindowサイズが丸見えでしたが、QUICはそれらも暗号化します。経路上の装置から見えるのはほぼ「宛先IP・UDP 443・Connection ID」だけです。",
+            "TCPではシーケンス番号やWindowサイズが丸見えだったが、QUICはそれらも暗号化する。経路上の装置に見えるのはほぼ「宛先IP・UDP 443・Connection ID」だけ",
           tunnels: [{ from: "mobile", to: "cdn", label: "QUIC + TLS 1.3 暗号化トンネル" }],
           packets: [
             { from: "cdn", to: "wifi", label: "🔒 QUIC Handshake + 1-RTT Keys", style: "encrypt" },
@@ -1768,7 +1768,7 @@
           },
           wiretap: {
             exposed: false,
-            summary: "盗聴者視点: UDP/443の暗号化パケットのみ。ペイロードもTCP相当の制御ヘッダも不可視"
+            summary: "盗聴者視点: UDP/443の暗号化パケットのみ。ペイロードもTCP相当の制御ヘッダも見えない"
           },
           layers: [
             { layer: "L4+", name: "QUIC Short Header", encrypted: true, fields: [{ k: "Packet Number", v: "[暗号化保護済]", cipher: true }, { k: "Payload", v: "TLS 1.3 AEAD 暗号化フレーム", cipher: true }] }
@@ -1780,10 +1780,10 @@
           mode: "route",
           modeLabel: "⚡ HOLブロッキング解消",
           description:
-            "Stream 0（HTML）・Stream 4（CSS）・Stream 8（画像）を同時送信中、Stream 4 のパケットだけ無線区間で損失（ロス）しました。TCP（HTTP/2）なら全ストリームが再送待ちでフリーズしますが、QUICは Stream 0 と 8 を止めずに即座に画面描画を続行します！",
+            "Stream 0（HTML）・Stream 4（CSS）・Stream 8（画像）の同時送信中に、Stream 4 のパケットだけ無線区間で損失した。TCP（HTTP/2）なら全ストリームが再送待ちで止まるが、QUICは Stream 0 と 8 を止めず描画を続ける",
           insightTitle: "HTTP/2 の弱点「TCP層の Head-of-Line ブロッキング」を克服",
           insight:
-            "HTTP/2は1本のTCPストリームに複数ファイルを詰めるため、1パケット失われると後続の全ファイルが待たされます。QUICはストリームごとに独立した再送を行うため、不安定なモバイル回線で劇的に高速化します。",
+            "HTTP/2は1本のTCPストリームに複数ファイルを詰めるため、1パケット失われると後続の全ファイルが待たされる。QUICはストリームごとに独立して再送するため、不安定なモバイル回線で大幅に高速化する",
           tunnels: [{ from: "mobile", to: "cdn", label: "独立マルチストリーム" }],
           packets: [
             { from: "cdn", to: "mobile", label: "🔒 Stream 0 (HTML) OK", style: "encrypt", curveOffset: -30 },
@@ -1798,7 +1798,7 @@
           },
           wiretap: {
             exposed: false,
-            summary: "暗号化された独立ストリーム転送（ロスしたStream 4のみを局所的に再送）"
+            summary: "暗号化された独立ストリーム転送（ロスしたStream 4のみ局所的に再送）"
           },
           layers: [
             { layer: "L7", name: "HTTP/3 Streams", encrypted: true, changed: true, fields: [{ k: "Stream 0 (HTML)", v: "受信完了 → 即パース", cipher: true }, { k: "Stream 4 (CSS)", v: "パケットロス → 個別再送中", warn: true }, { k: "Stream 8 (Image)", v: "ブロックされず受信完了！", cipher: true }] }
@@ -1810,10 +1810,10 @@
           mode: "encrypt",
           modeLabel: "📱 コネクションマイグレーション",
           description:
-            "家の外に出てWi-Fiが切れ、スマホのIPアドレスが 192.168.1.25 → 100.64.88.12（5G）に変わりました。TCPはIPが変わると即座に接続断になりますが、QUICはパケット内の「Connection ID = a9f1」で同一セッションと認識するため、動画や通話が1秒も途切れず継続します！",
+            "外出でWi-Fiが切れ、スマホのIPが 192.168.1.25 → 100.64.88.12（5G）に変わった。TCPはIPが変わると接続断になるが、QUICはパケット内の「Connection ID = a9f1」で同一セッションと認識するため、動画や通話が途切れず続く",
           insightTitle: "IPアドレスとセッションIDの分離という革命",
           insight:
-            "TCPは「送信元IP＋ポート＋宛先IP＋ポート」の4つ組で接続を識別するためIP変更に弱いのですが、QUICは独立した Connection ID（CID）で識別し、PATH_CHALLENGE で新経路の正当性を確認してシームレスに移行します。",
+            "TCPは「送信元IP＋ポート＋宛先IP＋ポート」の4つ組で接続を識別するためIP変更に弱い。QUICは独立した Connection ID（CID）で識別し、PATH_CHALLENGE で新経路の正当性を確認してシームレスに移行する",
           downLinks: [{ from: "mobile", to: "wifi" }, { from: "wifi", to: "cdn" }],
           tunnels: [{ from: "mobile", to: "cdn", label: "5G経由へ無停止マイグレーション (CID=a9f1)" }],
           packets: [
@@ -1829,7 +1829,7 @@
           },
           wiretap: {
             exposed: false,
-            summary: "新IP(100.64.88.12)からの暗号化パケットをCIDで認証し、TLS再ハンドシェイク無しで通信継続"
+            summary: "新IP(100.64.88.12)からの暗号化パケットをCIDで認証し、TLS再ハンドシェイクなしで通信を継続"
           },
           layers: [
             { layer: "L3", name: "IPv4 (IPアドレス変化)", changed: true, fields: [{ k: "Src IP", v: "100.64.88.12 (Wi-Fiから5Gへ変化)", diff: true }] },
@@ -1880,10 +1880,10 @@
           mode: "plain",
           modeLabel: "📡 ブロードキャスト",
           description:
-            "LANに繋いだ直後のPCは自分のIPもDHCPサーバのIPも知りません。そのため送信元 0.0.0.0、宛先 255.255.255.255（FF:FF:FF:FF:FF:FF）でLAN内の全機器へ一斉送信します。",
+            "LANに繋いだ直後のPCは自分のIPもDHCPサーバのIPも知らない。そのため送信元 0.0.0.0、宛先 255.255.255.255（FF:FF:FF:FF:FF:FF）でLAN内の全機器へ一斉送信する",
           insightTitle: "DHCPの4ステップは頭文字で「DORA」と覚える",
           insight:
-            "Discover（探索）→ Offer（提案）→ Request（要求）→ Acknowledge（承認）の4段階（DORA）でIP・サブネットマスク・デフォルトGW・DNSサーバを一括自動設定します。",
+            "Discover（探索）→ Offer（提案）→ Request（要求）→ Acknowledge（承認）の4段階（DORA）で、IP・サブネットマスク・デフォルトGW・DNSサーバを一括自動設定する",
           packets: [
             { from: "newpc", to: "sw", label: "DHCP Discover (Broadcast)", style: "plain" },
             { from: "sw", to: "dhcp", label: "Broadcast拡散", style: "plain", delay: 0.4 },
@@ -1913,10 +1913,10 @@
           mode: "route",
           modeLabel: "🧭 IPリース提案",
           description:
-            "DHCPサーバが空きプールから 192.168.1.50 を選び、サブネットマスク（/24）・デフォルトGW（192.168.1.1）・DNSサーバ・貸出期間（Lease Time）をセットにして提案します。",
+            "DHCPサーバが空きプールから 192.168.1.50 を選び、サブネットマスク（/24）・デフォルトGW（192.168.1.1）・DNSサーバ・貸出期間（Lease Time）をセットで提案する",
           insightTitle: "不正DHCPサーバ対策（DHCP Snooping）",
           insight:
-            "もし悪意あるPCが偽のDHCP Offerを先に返すと通信を乗っ取られるため、企業スイッチでは正規ポート以外からのDHCP Offerを遮断する「DHCP Snooping」が有効化されます。",
+            "悪意あるPCが偽のDHCP Offerを先に返すと通信を乗っ取られるため、企業スイッチでは正規ポート以外からのDHCP Offerを遮断する「DHCP Snooping」を有効にする",
           packets: [
             { from: "dhcp", to: "sw", label: "DHCP Offer: 192.168.1.50", style: "route" },
             { from: "sw", to: "newpc", label: "DHCP Offer: 192.168.1.50", style: "route", delay: 0.45 }
@@ -1940,10 +1940,10 @@
           mode: "encrypt",
           modeLabel: "✓ IP設定完了",
           description:
-            "PCが「192.168.1.50 を借ります！」と正式に Request を送り、DHCPサーバが Ack（承認）を返すことでPCのネットワーク設定が完了します。",
+            "PCが「192.168.1.50 を借りる」と Request を送り、DHCPサーバが Ack（承認）を返してネットワーク設定が完了する",
           insightTitle: "まだデフォルトGWの「MACアドレス」を知らない！",
           insight:
-            "DHCPで分かったのはGWのIPアドレス（192.168.1.1）だけです。イーサネット上でフレームを届けるにはMACアドレスが必要なため、直後に ARP が走ります。",
+            "DHCPで分かるのはGWのIPアドレス（192.168.1.1）だけ。イーサネットでフレームを届けるにはMACアドレスが必要なため、直後に ARP が走る",
           packets: [
             { from: "newpc", to: "dhcp", label: "DHCP Request (.1.50希望)", style: "route" },
             { from: "dhcp", to: "newpc", label: "DHCP Ack (確定!)", style: "encrypt", delay: 0.48 }
@@ -1967,10 +1967,10 @@
           mode: "plain",
           modeLabel: "📡 L2 ブロードキャスト",
           description:
-            "PCが外部へ通信しようとして、まずデフォルトGW（192.168.1.1）のMACアドレスを調べるため、LAN全体へ ARP Request をブロードキャスト送信します。",
+            "PCは外部へ通信するため、まずデフォルトGW（192.168.1.1）のMACアドレスを調べようと、LAN全体へ ARP Request をブロードキャストする",
           insightTitle: "ARPはL2（同一LAN）内だけで完結する",
           insight:
-            "ARPはIPヘッダを持たずイーサネットフレームに直接載るため、ルータを越えて外部ネットワークに届くことはありません（IPv6ではARPに代わり NDP が使われます）。",
+            "ARPはIPヘッダを持たずイーサネットフレームに直接載るため、ルータを越えて外部ネットワークに届かない（IPv6ではARPの代わりに NDP を使う）",
           packets: [
             { from: "newpc", to: "sw", label: "ARP: Who has 192.168.1.1?", style: "plain" },
             { from: "sw", to: "dhcp", label: "ARP Broadcast", style: "plain", delay: 0.4 },
@@ -1997,10 +1997,10 @@
           mode: "encrypt",
           modeLabel: "✓ ARPキャッシュ登録",
           description:
-            "192.168.1.1 であるデフォルトGWだけが、PC（11:22:33）宛てのユニキャストで「192.168.1.1 は私（MAC: AA:BB:CC）です」と返答します。PCはこれをARPキャッシュ表に保存し、ついにインターネット通信を開始できる状態になります！",
+            "192.168.1.1 であるデフォルトGWだけが、PC（11:22:33）宛てのユニキャストで「192.168.1.1 は私（MAC: AA:BB:CC）」と返答する。PCはこれをARPキャッシュ表に保存し、インターネット通信を開始できる",
           insightTitle: "ARPスプーフィング（キャッシュポイズニング）攻撃",
           insight:
-            "ARPはリクエストしていなくても応答を信じてしまう設計のため、攻撃者が「192.168.1.1は自分のMACだ」と偽のARP Replyを送り続けると中間者攻撃が成立します（対策：Dynamic ARP Inspection）。",
+            "ARPはリクエストしていなくても応答を信じてしまう設計のため、攻撃者が「192.168.1.1は自分のMAC」と偽のARP Replyを送り続けると中間者攻撃が成立する（対策：Dynamic ARP Inspection）",
           packets: [
             { from: "gw", to: "sw", label: "ARP Reply: .1.1 is AA:BB:CC", style: "encrypt" },
             { from: "sw", to: "newpc", label: "ARP Reply: .1.1 is AA:BB:CC", style: "encrypt", delay: 0.45 }
@@ -2043,12 +2043,12 @@
         { text: "ユーザー認証", tone: "auth" }
       ],
       summary:
-        "ユーザーが触れるWeb・メール・API・名前解決を担う層です。HTTPS（TLS 1.3）やDoH、SSH、OAuth 2.0/OIDCなどの現代の暗号化・本人認証の大半はここで完結します。",
+        "ユーザーが触れるWeb・メール・API・名前解決を担う層。HTTPS（TLS 1.3）やDoH、SSH、OAuth 2.0/OIDCなど、現代の暗号化・本人認証の大半はここで完結する",
       encryption:
-        "★ 最も一般的な暗号化地点：TLS 1.3 が HTTP や DNS (DoH) のペイロードを丸ごと AES-GCM / ChaCha20 で暗号化します。URLパス・Cookie・パスワード・レスポンス本文は経路上のルータから完全に隠されます。",
+        "最も一般的な暗号化地点。TLS 1.3 が HTTP や DNS (DoH) のペイロードを丸ごと AES-GCM / ChaCha20 で暗号化し、URLパス・Cookie・パスワード・レスポンス本文を経路上のルータから完全に隠す",
       routing:
-        "この層ではIPパケットの転送は行いませんが、BGP（経路情報の交換）やHTTPリバースプロキシ／CDNによるアプリ層ロードバランシングが行われます。",
-      rewrite: "エンドツーエンドで不変（リバースプロキシやWAFでTLS終端する場合を除く）。",
+        "IPパケットの転送は行わないが、BGP（経路情報の交換）や、HTTPリバースプロキシ／CDNによるアプリ層ロードバランシングが動く",
+      rewrite: "エンドツーエンドで不変（リバースプロキシやWAFでTLS終端する場合を除く）",
       protocols: ["HTTPS / TLS 1.3", "HTTP/2 & HTTP/3", "DNS / DoH", "OAuth 2.0 / OIDC", "SSH", "BGP-4"]
     },
     {
@@ -2061,12 +2061,12 @@
         { text: "QUIC暗号化統合", tone: "enc" }
       ],
       summary:
-        "同じIPアドレス上のどのアプリケーション（Web=443、DNS=53、SSH=22など）へデータを渡すかをポート番号で振り分け、TCPやQUICが順序保証・再送制御・輻輳制御を行います。",
+        "ポート番号で、同じIPアドレス上のどのアプリ（Web=443、DNS=53、SSH=22など）へデータを渡すか振り分ける。TCPやQUICが順序保証・再送制御・輻輳制御を行う",
       encryption:
-        "TCP/UDPヘッダ（ポート番号・フラグ等）は原則平文です。ただし次世代の QUIC（HTTP/3）はトランスポート層に TLS 1.3 を統合しており、パケット番号やACK情報まで暗号化します。",
+        "TCP/UDPヘッダ（ポート番号・フラグ等）は原則平文。ただし次世代の QUIC（HTTP/3）はトランスポート層に TLS 1.3 を統合し、パケット番号やACK情報まで暗号化する",
       routing:
-        "家庭用ルータの NAPT（ポート変換）やファイアウォール、L4ロードバランサがこの層のポート番号を参照・書き換えします。",
-      rewrite: "NAPT通過時に送信元ポート番号が書き換わります。通常のISPルータは書き換えません。",
+        "家庭用ルータの NAPT（ポート変換）やファイアウォール、L4ロードバランサがこの層のポート番号を参照・書き換える",
+      rewrite: "NAPT通過時に送信元ポート番号が書き換わる。通常のISPルータは書き換えない",
       protocols: ["TCP (3-Way Handshake)", "UDP", "QUIC (RFC 9000)", "Port Numbers", "NAPT"]
     },
     {
@@ -2079,12 +2079,12 @@
         { text: "VPN暗号化", tone: "enc" }
       ],
       summary:
-        "世界中のネットワークを越えて「送信元から最終宛先まで」パケットを届ける層です。ルータは宛先IPアドレスだけを見てルーティングテーブル（最長プレフィックス一致）を引き、次のルータへ転送します。",
+        "世界中のネットワークを越え、送信元から最終宛先までパケットを届ける層。ルータは宛先IPアドレスだけを見てルーティングテーブル（最長プレフィックス一致）を引き、次のルータへ転送する",
       encryption:
-        "通常のIPパケットは平文ですが、IPsec や WireGuard などの L3 VPN を使うと、元のIPパケット全体を暗号化して新しいIPヘッダで包む（トンネリング）ことができます。",
+        "通常のIPパケットは平文。IPsec や WireGuard などの L3 VPN なら、元のIPパケット全体を暗号化して新しいIPヘッダで包む（トンネリング）",
       routing:
-        "★ ルーティングが起きる主役層！各ルータがLPMでネクストホップを決定し、TTLを1減算して転送します。OSPFやBGPが作った経路表がここで参照されます。",
-      rewrite: "TTLはホップごとに -1。通常のIP転送ではSrc/Dst IPは不変ですが、NAT/NAPT境界ではプライベートIP↔グローバルIPが書き換わります。",
+        "ルーティングが起きる主役の層。各ルータがLPMでネクストホップを決め、TTLを1減算して転送する。OSPFやBGPが作った経路表をここで参照する",
+      rewrite: "TTLはホップごとに -1。通常のIP転送ではSrc/Dst IPは不変だが、NAT/NAPT境界ではプライベートIP↔グローバルIPが書き換わる",
       protocols: ["IPv4 / IPv6", "ICMP (ping/traceroute)", "OSPF", "NAT / NAPT", "IPsec / WireGuard"]
     },
     {
@@ -2097,12 +2097,12 @@
         { text: "Wi-Fi区間暗号化", tone: "enc" }
       ],
       summary:
-        "ケーブルや電波で直接つながった「隣の機器（1ホップ先）」へフレームを運ぶ層です。L2スイッチはMACアドレステーブルを使ってLAN内の該当ポートへフレームを届けます。",
+        "ケーブルや電波で直接つながった隣の機器（1ホップ先）へフレームを運ぶ層。L2スイッチはMACアドレステーブルを使い、LAN内の該当ポートへフレームを届ける",
       encryption:
-        "Wi-Fi（WPA3-SAE）や MACsec は、このL2の無線・有線区間だけを暗号化します。ただしルータを越えた先のインターネット区間までは保護しないため、HTTPS(TLS)との併用が必須です。",
+        "Wi-Fi（WPA3-SAE）や MACsec は、L2の無線・有線区間だけを暗号化する。ルータを越えた先のインターネット区間は保護しないため、HTTPS(TLS)との併用が必須",
       routing:
-        "ルータを越える「ルーティング」は行わず、同一LAN内での「スイッチング」と ARP による IP→MAC 解決を担当します。",
-      rewrite: "★ ルータを1台通過するたびに、送信元MAC・宛先MACともに完全に書き換わります！",
+        "ルータを越えるルーティングは行わず、同一LAN内のスイッチングと、ARP による IP→MAC 解決を担当する",
+      rewrite: "ルータを1台通過するたびに、送信元MAC・宛先MACとも完全に書き換わる",
       protocols: ["Ethernet (IEEE 802.3)", "Wi-Fi / WPA3", "MAC Address", "ARP / NDP", "VLAN (802.1Q)"]
     }
   ];
@@ -2121,7 +2121,7 @@
       ],
       answer: 1,
       explain:
-        "ルータはL2フレームを剥がして次ホップ用に作り直すため、通過ごとにMACアドレスが書き換わり、無限ループ防止のためTTLが1ずつ減算されます。宛先IPアドレスは最終目的地まで変わりません。",
+        "ルータはL2フレームを剥がして次ホップ用に作り直すため、通過ごとにMACアドレスが書き換わり、無限ループ防止のためTTLが1ずつ減算される。宛先IPアドレスは最終目的地まで変わらない",
       protocolId: "ip-routing"
     },
     {
@@ -2134,7 +2134,7 @@
       ],
       answer: 2,
       explain:
-        "TLS 1.3では ClientHello と ServerHello でECDHEの一時公開鍵を交換した瞬間に共通鍵を導出し、直後のサーバ証明書（Certificate）から既に暗号化されます。なおSNIは通常ClientHelloに平文で含まれます。",
+        "TLS 1.3では ClientHello と ServerHello でECDHEの一時公開鍵を交換した瞬間に共通鍵を導出し、直後のサーバ証明書（Certificate）から暗号化される。SNIは通常ClientHelloに平文で含まれる",
       protocolId: "tls13"
     },
     {
@@ -2142,7 +2142,7 @@
       options: ["DNSSEC", "DoH (DNS over HTTPS)", "ARP", "SNAT"],
       answer: 1,
       explain:
-        "DoH（RFC 8484）はDNSクエリをHTTPS（TLS/443）で包むことで、公衆Wi-Fiや経路上の盗聴・改ざんを防ぎます。なおDNSSECは暗号化ではなく「応答の改ざん検知（署名検証）」の仕組みです。",
+        "DoH（RFC 8484）はDNSクエリをHTTPS（TLS/443）で包み、公衆Wi-Fiや経路上の盗聴・改ざんを防ぐ。DNSSECは暗号化ではなく、応答の改ざんを検知する署名検証の仕組み",
       protocolId: "dns"
     },
     {
@@ -2155,7 +2155,7 @@
       ],
       answer: 1,
       explain:
-        "IPルーティングの基本原則は「最長プレフィックス一致（LPM: Longest Prefix Match）」です。/0 や /16 より具体的な /24 が優先されます。",
+        "IPルーティングの基本原則は最長プレフィックス一致（LPM: Longest Prefix Match）。/0 や /16 より具体的な /24 が優先される",
       protocolId: "ip-routing"
     },
     {
@@ -2163,7 +2163,7 @@
       options: ["1000", "1001", "0", "1460"],
       answer: 1,
       explain:
-        "SYNフラグはシーケンス番号を1消費します。サーバは「1000を受信したので次は1001を期待している」という意味で ACK=1001 を返します。",
+        "SYNフラグはシーケンス番号を1消費する。サーバは「1000を受信したので次は1001を期待」の意味で ACK=1001 を返す",
       protocolId: "tcp"
     },
     {
@@ -2171,7 +2171,7 @@
       options: ["OSPF", "BGP-4", "ARP", "DHCP"],
       answer: 1,
       explain:
-        "AS間（組織間）の経路制御は EGP である BGP-4（TCP/179）が担います。AS_PATHでループを防ぎつつ最適経路を選び、障害時は WITHDRAW で迂回経路へ切り替えます。OSPFは主にAS内部（IGP）で使われます。",
+        "AS間（組織間）の経路制御は EGP の BGP-4（TCP/179）が担う。AS_PATHでループを防ぎつつ最適経路を選び、障害時は WITHDRAW で迂回経路へ切り替える。OSPFは主にAS内部（IGP）で使う",
       protocolId: "bgp-ospf"
     },
     {
@@ -2179,7 +2179,7 @@
       options: ["PKCE (code_verifier / code_challenge)", "TTL減算", "ARPキャッシュ", "SYN Cookie"],
       answer: 0,
       explain:
-        "PKCE（RFC 7636）では、認可要求時にハッシュ値（code_challenge）を渡し、トークン交換時に元の乱数（code_verifier）を提示させることで、認可コードを盗んだ攻撃者のなりすましを完全に防ぎます。",
+        "PKCE（RFC 7636）は、認可要求時にハッシュ値（code_challenge）を渡し、トークン交換時に元の乱数（code_verifier）を提示させる。認可コードを盗んだ攻撃者はなりすませない",
       protocolId: "oauth2"
     },
     {
@@ -2192,7 +2192,7 @@
       ],
       answer: 1,
       explain:
-        "QUICは接続の識別にIPアドレスではなく独立した Connection ID（CID）を使用するため、ネットワーク切替時にも再接続せずに通信を継続できます（コネクションマイグレーション）。",
+        "QUICは接続の識別にIPアドレスではなく独立した Connection ID（CID）を使うため、ネットワーク切替時も再接続せず通信を続けられる（コネクションマイグレーション）",
       protocolId: "quic"
     },
     {
@@ -2205,7 +2205,7 @@
       ],
       answer: 1,
       explain:
-        "DHCPは Discover → Offer → Request → Ack（DORA）の順に進みます。最初はDHCPサーバのIPを知らないため、ブロードキャストでLAN全体へ探索します。",
+        "DHCPは Discover → Offer → Request → Ack（DORA）の順に進む。最初はDHCPサーバのIPを知らないため、ブロードキャストでLAN全体へ探索する",
       protocolId: "arp-dhcp"
     },
     {
@@ -2218,7 +2218,7 @@
       ],
       answer: 1,
       explain:
-        "標準的な署名付きJWT（JWS）は暗号化ではなく「電子署名による改ざん防止と発行元証明」が目的です。機密性の高いパスワード等はペイロードに入れず、通信自体はTLSで保護します。",
+        "標準的な署名付きJWT（JWS）の目的は暗号化ではなく、電子署名による改ざん防止と発行元証明。機密性の高いパスワード等はペイロードに入れず、通信自体はTLSで保護する",
       protocolId: "oauth2"
     }
   ];
