@@ -1423,7 +1423,7 @@
       subtitle: "「〜でログイン」の裏側 — フロントチャネル・PKCE検証・JWT発行",
       rfc: "RFC 6749 / RFC 7636 / OIDC 1.0",
       layersTag: ["L7 HTTPS", "OAuth 2.0", "JWT / JWS"],
-      transport: "HTTPS (TLS 1.3 必須)",
+      transport: "HTTPS (TLS 必須)",
       port: "443",
       encryptionSummary: "全通信TLS暗号化＋ID Token(JWT)の公開鍵署名検証＋PKCEハッシュ検証",
       routingSummary: "ブラウザ経由(フロントチャネル)とサーバ間直接通信(バックチャネル)を分離",
