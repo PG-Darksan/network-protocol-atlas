@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://network-protocol-atlas.hisator-notebook.com/
+Sitemap: https://network-protocol-atlas.hisator-notebook.com/sitemap.xml
