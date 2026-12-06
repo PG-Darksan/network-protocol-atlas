@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>通信・ネットワークプロトコル視覚化図鑑 | パケットの流れ・暗号化・ルーティングをステップ再生</title>
+  <meta
+    name="description"
+    content="DNS解決、TCP 3ウェイハンドシェイク、HTTPS/TLS 1.3暗号化、IPルーティング＆NAPT、BGP/OSPF経路制御、OAuth 2.0 + PKCE認証フロー、HTTP/3 (QUIC)、DHCP/ARPをステップ実行ボタンで1段階ずつアニメーション再生できるインタラクティブ通信プロトコル視覚化図鑑。"
+  />
+  <meta property="og:title" content="通信・ネットワークプロトコル視覚化図鑑（Network Protocol Atlas）" />
+  <meta property="og:description" content="パケットがどう流れ、どこで暗号化やルーティングが起きるのかを1ステップずつアニメーション再生＆パケットヘッダ解析できる無料Web図鑑。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://pg-darksan.github.io/network-protocol-atlas/" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body id="top">
+  <!-- ======================================================================
+       STICKY HEADER
+       ====================================================================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand" aria-label="通信・ネットワークプロトコル視覚化図鑑 トップ">
+        <img src="./favicon.svg" alt="" class="brand-icon" width="32" height="32" />
+        <span class="brand-titles">
+          <span class="brand-title">通信・ネットワークプロトコル視覚化図鑑</span>
+          <span class="brand-sub">Network Protocol Atlas</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="メインナビゲーション">
+        <a href="#visualizer-section">ステップ再生</a>
+        <a href="#layer-section">暗号化・ルーティング層</a>
+        <a href="#matrix-section">プロトコル早見表</a>
+        <a href="#quiz-section">理解度クイズ</a>
+      </nav>
+
+      <div class="header-actions">
+        <a
+          href="#visitor-counter-panel"
+          class="header-pill"
+          title="累計来客数（リアルタイム集計）"
+          aria-label="累計来客数"
+        >
+          <span class="vc-dot" id="header-vc-dot" aria-hidden="true"></span>
+          <span>来客</span>
+          <span class="pill-num" id="header-visitor-count">-----</span>
+        </a>
+
+        <button
+          type="button"
+          class="btn-icon"
+          id="theme-toggle-btn"
+          title="ライト／ダーク表示を切り替え"
+          aria-label="カラーテーマ切替"
+        >
+          <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none">
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" />
+            <line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="btn-icon mobile-menu-btn"
+          id="mobile-menu-btn"
+          aria-label="メニューを開く"
+          aria-expanded="false"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer">
+      <div class="mobile-drawer-links">
+        <a href="#visualizer-section">ステップ再生シミュレーター</a>
+        <a href="#layer-section">暗号化・ルーティング階層マップ</a>
+        <a href="#matrix-section">プロトコル早見図鑑</a>
+        <a href="#quiz-section">10問理解度クイズ</a>
+        <a href="#visitor-counter-panel">来客数カウンター</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       COMPACT TITLE & SEMANTIC LEGEND BAR
+       ====================================================================== -->
+  <div class="intro-strip">
+    <div class="intro-strip-inner">
+      <div class="intro-title-block">
+        <h1>通信・ネットワークプロトコル視覚化図鑑</h1>
+        <p>パケットがどう流れ、どこで暗号化・ルーティング・認証が起きるかを1段階ずつステップ実行で観察できます。</p>
+      </div>
+      <div class="legend-strip" aria-label="色分け凡例">
+        <span class="legend-chip is-plain">🔓 平文 / 制御</span>
+        <span class="legend-chip is-encrypt">🔒 暗号化 / 検証済</span>
+        <span class="legend-chip is-route">🧭 ルーティング / 転送</span>
+        <span class="legend-chip is-auth">🔑 認証 / NAT変換</span>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- ======================================================================
+         SECTION 1: INTERACTIVE STEP-BY-STEP VISUALIZER WORKSPACE
+         ====================================================================== -->
+    <section class="visualizer-workspace" id="visualizer-section" aria-label="プロトコルステップ再生ワークスペース">
+      <!-- Left Sidebar: Protocol Catalog + HisatorNotebook PR Strip -->
+      <aside class="protocol-sidebar" aria-label="プロトコル一覧">
+        <div class="sidebar-header">
+          <div class="sidebar-title-row">
+            <h2 class="sidebar-title">収録プロトコル図鑑</h2>
+            <span class="sidebar-count" id="sidebar-protocol-count">8 件</span>
+          </div>
+          <div class="category-tabs" role="tablist" aria-label="カテゴリ絞り込み">
+            <button type="button" class="cat-tab is-active" data-category="all">すべて</button>
+            <button type="button" class="cat-tab" data-category="basic">名前解決・基本</button>
+            <button type="button" class="cat-tab" data-category="security">暗号化・Web</button>
+            <button type="button" class="cat-tab" data-category="routing">ルーティング</button>
+            <button type="button" class="cat-tab" data-category="auth">認証</button>
+          </div>
+        </div>
+
+        <div class="protocol-list" id="protocol-list" role="list"></div>
+
+        <!-- Subtle Sponsor Strip in Sidebar -->
+        <a
+          href="https://hisator-notebook.com/"
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          class="sidebar-ad-strip"
+          id="ad-sidebar-hisator"
+          aria-label="PR：HisatorNotebook 公式サイト"
+        >
+          <img
+            src="./assets/hisator-logo.png"
+            alt="HisatorNotebook"
+            class="sidebar-ad-icon"
+            width="32"
+            height="32"
+            loading="lazy"
+          />
+          <div class="sidebar-ad-text">
+            <div class="sidebar-ad-head">
+              <span class="sidebar-ad-label">PR</span>
+              <span class="sidebar-ad-title">HisatorNotebook</span>
+            </div>
+            <div class="sidebar-ad-sub">構成図マップ・技術PDF・AI資格学習を1つに</div>
+          </div>
+          <span class="sidebar-ad-arrow" aria-hidden="true">↗</span>
+        </a>
+      </aside>
+
+      <!-- Right Column: Animated SVG Stage + Step Controls + Live Packet Inspector -->
+      <div class="stage-column">
+        <div class="stage-card">
+          <div class="stage-header">
+            <div class="stage-title-wrap">
+              <div class="stage-meta-row">
+                <span class="rfc-badge" id="stage-rfc">RFC 1035</span>
+                <div id="stage-layers" style="display:inline-flex;gap:5px;flex-wrap:wrap;"></div>
+              </div>
+              <h2 class="stage-protocol-title" id="stage-protocol-title">DNS 名前解決</h2>
+              <p class="stage-protocol-summary" id="stage-protocol-summary"></p>
+            </div>
+
+            <div class="stage-header-tools">
+              <button
+                type="button"
+                class="wiretap-toggle is-active"
+                id="wiretap-toggle-btn"
+                aria-pressed="true"
+                title="通信路上の盗聴者からこのステップのパケットがどう見えるかを表示"
+              >
+                <span aria-hidden="true">👁</span>
+                <span>盗聴者視点</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Animated SVG Network Topology -->
+          <div class="svg-stage-wrap">
+            <svg
+              id="topology-svg"
+              class="topology-svg"
+              role="img"
+              aria-label="ネットワークプロトコル パケットフローアニメーション図"
+            ></svg>
+
+            <!-- Wiretap Observer Bar -->
+            <div class="wiretap-banner is-exposed" id="wiretap-banner" role="status" aria-live="polite">
+              <span class="wiretap-badge" id="wiretap-badge">👁 盗聴者視点</span>
+              <span class="wiretap-text" id="wiretap-text"></span>
+            </div>
+          </div>
+
+          <!-- Step-by-Step Execution Control Deck -->
+          <div class="control-deck" aria-label="ステップ実行コントロール">
+            <div class="control-row">
+              <div class="control-buttons">
+                <button type="button" class="ctrl-btn" id="btn-reset" title="最初のステップへ戻る">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <rect x="4" y="5" width="2.5" height="14" />
+                    <polygon points="20,5 9,12 20,19" />
+                  </svg>
+                  最初へ
+                </button>
+                <button type="button" class="ctrl-btn" id="btn-prev" title="前のステップへ戻る (←)">
+                  ◀ 前へ
+                </button>
+                <button type="button" class="ctrl-btn is-primary" id="btn-next" title="次のステップを1段階再生 (→)">
+                  次のステップ ▶
+                </button>
+                <button type="button" class="ctrl-btn" id="btn-play" title="全ステップを連続自動再生">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <polygon points="6,4 20,12 6,20" />
+                  </svg>
+                  自動再生
+                </button>
+                <button type="button" class="ctrl-btn" id="btn-replay" title="現在ステップのアニメーションを再再生 (R)">
+                  ↻ 再再生
+                </button>
+              </div>
+
+              <div class="control-right">
+                <span class="step-counter-readout" id="step-counter-readout">Step 1 / 8</span>
+                <label class="speed-control">
+                  <span>速度</span>
+                  <select class="speed-select" id="speed-select" aria-label="再生速度">
+                    <option value="0.5">0.5×</option>
+                    <option value="1" selected>1.0×</option>
+                    <option value="1.5">1.5×</option>
+                    <option value="2">2.0×</option>
+                  </select>
+                </label>
+                <span class="kbd-hint" aria-hidden="true">
+                  <kbd>←</kbd><kbd>→</kbd> ステップ移動 / <kbd>R</kbd> 再再生
+                </span>
+              </div>
+            </div>
+
+            <!-- Interactive Step Timeline -->
+            <div class="step-timeline" id="step-timeline" role="tablist" aria-label="ステップ一覧"></div>
+          </div>
+        </div>
+
+        <!-- Two-Column Step Explanation + Packet Header/Layer Inspector -->
+        <div class="inspector-grid">
+          <article class="detail-panel" aria-label="現在ステップの解説">
+            <div class="panel-eyebrow">
+              <span class="step-badge" id="step-badge">STEP 1 / 8</span>
+              <span class="security-pill is-plain" id="step-security-pill"></span>
+            </div>
+            <h3 class="step-heading" id="step-heading"></h3>
+            <p class="step-description" id="step-description"></p>
+
+            <div class="insight-box" id="insight-box">
+              <div class="insight-title" id="insight-title"></div>
+              <p class="insight-body" id="insight-body"></p>
+            </div>
+
+            <div id="state-table-slot"></div>
+          </article>
+
+          <aside class="detail-panel" aria-label="パケット構造・階層インスペクタ">
+            <div class="inspector-header">
+              <h3 class="inspector-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                  <polyline points="2 17 12 22 22 17" />
+                  <polyline points="2 12 12 17 22 12" />
+                </svg>
+                パケット階層インスペクタ
+              </h3>
+              <button type="button" class="payload-mode-btn is-ciphertext" id="payload-mode-btn" hidden></button>
+            </div>
+            <div class="layer-stack" id="packet-layer-stack"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 2: WHERE DO ENCRYPTION & ROUTING HAPPEN? (LAYER MAP)
+         ====================================================================== -->
+    <section class="section section-alt" id="layer-section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">02 · TCP/IP &amp; OSI LAYER ARCHITECTURE</p>
+          <h2 class="section-title">暗号化とルーティングは「どの層」で起きている？</h2>
+          <p class="section-desc">
+            各階層をクリックすると、パケットに何がカプセル化され、どこで暗号化（TLS / VPN / WPA3）や書き換え（MAC / TTL / NAT）が発生するかを確認できます。
+          </p>
+        </div>
+
+        <div class="layer-explorer">
+          <div class="osi-stack" id="osi-stack" role="tablist" aria-label="TCP/IP 4階層一覧"></div>
+          <div class="osi-detail-card" id="osi-detail-card" role="tabpanel"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3: PROTOCOL ENCYCLOPEDIA COMPARISON MATRIX
+         ====================================================================== -->
+    <section class="section" id="matrix-section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">03 · PROTOCOL QUICK REFERENCE</p>
+          <h2 class="section-title">通信プロトコル早見図鑑（トランスポート・暗号化・経路制御比較）</h2>
+          <p class="section-desc">
+            収録している全8プロトコルのポート番号・暗号化範囲・ルーティング特性を一覧で比較。各行からワンクリックでステップ再生へ移動できます。
+          </p>
+        </div>
+
+        <div class="table-scroll">
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>プロトコル / RFC</th>
+                <th>トランスポート</th>
+                <th>代表ポート</th>
+                <th>暗号化・セキュリティ</th>
+                <th>ルーティング・転送の仕組み</th>
+                <th>視覚化</th>
+              </tr>
+            </thead>
+            <tbody id="protocol-matrix-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 4: INTERACTIVE PROTOCOL QUIZ
+         ====================================================================== -->
+    <section class="section section-alt" id="quiz-section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">04 · NETWORK PROTOCOL QUIZ</p>
+          <h2 class="section-title">通信プロトコル理解度チェック（全10問）</h2>
+          <p class="section-desc">
+            DNS・TCP・TLS 1.3の暗号化境界・MAC/IP書き換え・BGP・OAuth 2.0 PKCE・QUICの要点を10問で確認。解説から該当アニメへ直接ジャンプできます。
+          </p>
+        </div>
+
+        <div class="quiz-card" id="quiz-card"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SPONSOR BANNER: HISATORNOTEBOOK.COM (PR)
+         ====================================================================== -->
+    <section class="sponsor-section" aria-label="スポンサー広告">
+      <div class="container">
+        <a
+          href="https://hisator-notebook.com/"
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          class="sponsor-banner"
+          id="ad-banner-hisator"
+        >
+          <div class="sponsor-left">
+            <img
+              src="./assets/hisator-logo.png"
+              alt="HisatorNotebook アプリアイコン"
+              class="sponsor-logo"
+              width="60"
+              height="60"
+              loading="lazy"
+            />
+            <div class="sponsor-body">
+              <div class="sponsor-kicker-row">
+                <span class="sponsor-pr-tag">PR / SPONSOR</span>
+                <span class="sponsor-domain">hisator-notebook.com</span>
+              </div>
+              <h2 class="sponsor-title">HisatorNotebook — マップもノートも動画も 1 つに</h2>
+              <p class="sponsor-desc">
+                Windows / Android 対応のオールインワンノートアプリ。ネットワーク構成図のマインドマップ整理、RFC・技術書PDFへの書き込み、Gemini / ChatGPT / Claude AI（APIキー不要）を活用した資格試験対策（317資格対応）までこれ1つで完結。
+              </p>
+            </div>
+          </div>
+          <span class="sponsor-cta">公式サイトを見る ↗</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       SITE FOOTER WITH LIVE VISITOR COUNTER
+       ====================================================================== -->
+  <footer class="site-footer" id="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#top" class="brand" aria-label="通信・ネットワークプロトコル視覚化図鑑 トップへ戻る">
+            <img src="./favicon.svg" alt="" class="brand-icon" width="32" height="32" />
+            <span class="brand-titles">
+              <span class="brand-title">通信・ネットワークプロトコル視覚化図鑑</span>
+              <span class="brand-sub">Network Protocol Atlas</span>
+            </span>
+          </a>
+          <p class="footer-brand-desc">
+            DNS解決・TCPハンドシェイク・HTTPS/TLS 1.3・IPルーティング＆NAPT・BGP/OSPF・OAuth 2.0/OIDC・HTTP/3 (QUIC)・DHCP/ARPの挙動を、1段階ずつステップ実行しながら直感的に学べる無料Web図鑑です。
+          </p>
+          <p class="footer-disclaimer">
+            ※ 図中のIPアドレス・MACアドレス・トークン値・バイト列はRFC標準仕様（RFC 1035 / 9293 / 8446 / 4271 / 6749 / 7636 / 9000 等）に基づく学習用サンプルです。
+          </p>
+        </div>
+
+        <!-- Live Visitor Counter Card -->
+        <section class="visitor-counter-card" id="visitor-counter-panel" aria-label="来客数カウンター">
+          <div class="vc-header">
+            <h2 class="vc-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+              来客数カウンター
+            </h2>
+            <span class="vc-status">
+              <span class="vc-dot" id="vc-status-dot" aria-hidden="true"></span>
+              <span id="vc-status-text">集計中…</span>
+            </span>
+          </div>
+
+          <div class="vc-metrics">
+            <div class="vc-metric-box">
+              <span class="vc-metric-label">累計来客数</span>
+              <span class="vc-metric-val is-accent" id="footer-visitor-total">------</span>
+            </div>
+            <div class="vc-metric-box">
+              <span class="vc-metric-label">本日の来客数 (JST)</span>
+              <span class="vc-metric-val" id="footer-visitor-today">--</span>
+            </div>
+            <div class="vc-metric-box">
+              <span class="vc-metric-label">あなたの訪問</span>
+              <span class="vc-metric-val" id="footer-visitor-personal">1 回目</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Network Protocol Atlas. Published on GitHub Pages.</span>
+        <div class="footer-links">
+          <a href="#visualizer-section">ステップ再生</a>
+          <a href="#layer-section">階層マップ</a>
+          <a href="#matrix-section">早見表</a>
+          <a href="#quiz-section">クイズ</a>
+          <a href="https://hisator-notebook.com/" target="_blank" rel="sponsored noopener noreferrer">HisatorNotebook (PR)</a>
+          <a href="https://github.com/PG-Darksan/network-protocol-atlas" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="./js/protocols-data.js"></script>
+  <script src="./js/visualizer.js"></script>
+  <script src="./js/visitor-counter.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
